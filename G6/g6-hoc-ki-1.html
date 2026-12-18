@@ -574,16 +574,18 @@ function unitsHTML(list){
     <div class="tsec"><b>A. Vocabulary – Từ vựng</b>${u.vg.map(g=>`<div class="vsub">${esc(g[0])}</div><div class="vgrid">${g[1].map(vw).join('')}</div>`).join('')}</div>
     <div class="tsec"><b>B. Structures – Mẫu câu</b>${u.s.map(x=>`<div class="sblk"><div class="sh2">${esc(x.h)}</div><ul class="tr">${x.p.map(p=>`<li><b>${esc(p)}</b></li>`).join('')}</ul>${x.x.length?`<div class="tx"><b>Ví dụ:</b>${x.x.map(e=>`<div>• ${esc(e[0])} <i>(${esc(e[1])})</i></div>`).join('')}</div>`:''}</div>`).join('')}</div></div>`).join('')+`</div>`;
 }
-function bookView(back,k){
+function bookView(back,k,sel){
   ACTIVE=false;CUR=CUR||null;setSub();
-  const U=SETS[k].units;
+  const U=SETS[k].units,multi=U.length>1;sel=multi?(sel==null?0:sel):0;
+  const tabs=multi?`<div class="scope utabs">${U.map((u,j)=>`<button data-u="${j}" class="${j===sel?'on':''}">Unit ${u.n}</button>`).join('')}</div>`:'';
   main.innerHTML=`<div class="hero"><h1>📕 KIẾN THỨC CẦN NẮM</h1><h2 class="eh2">${esc(SETS[k].title)} (${esc(SETS[k].sub)})</h2>
     <div class="vtools"><button class="btn" id="fcbtn">🃏 Flashcards</button><button class="btn" id="vtbtn">✍️ Test ghi nhớ từ vựng</button></div>
-    ${unitsHTML(U)}<div class="backrow"><button class="btn alt backbtn" id="bkback">◀ Quay lại</button></div></div>`;
+    ${tabs}${unitsHTML(multi?[U[sel]]:U)}${multi?tabs:''}<div class="backrow"><button class="btn alt backbtn" id="bkback">◀ Quay lại</button></div></div>`;
   window.scrollTo(0,0);spkWire();
-  const me=()=>bookView(back,k);
-  $('#fcbtn').onclick=()=>flashView(me,U.map(u=>u.n));
-  $('#vtbtn').onclick=()=>vtestView(me,U.map(u=>u.n));
+  const me=()=>bookView(back,k,sel);
+  main.querySelectorAll('.utabs button').forEach(b=>b.onclick=()=>bookView(back,k,+b.dataset.u));
+  $('#fcbtn').onclick=()=>flashView(me,multi?[U[sel].n]:U.map(u=>u.n));
+  $('#vtbtn').onclick=()=>vtestView(me,multi?[U[sel].n]:U.map(u=>u.n));
   $('#bkback').onclick=()=>{back?back():start()};
 }
 /* ---------- Flashcards & Test ghi nhớ từ vựng ---------- */
