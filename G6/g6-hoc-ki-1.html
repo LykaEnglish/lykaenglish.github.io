@@ -590,7 +590,7 @@ function bookView(back,k,sel){
 }
 /* ---------- Flashcards & Test ghi nhớ từ vựng ---------- */
 function vocabOf(nums){const out=[];ALLUNITS.filter(u=>nums.includes(u.n)).forEach(u=>u.vg.forEach(g=>g[1].forEach(w=>out.push({e:w[0],v:w[1],p:w[2],u:u.n}))));return out}
-function scopes(own){const sc=VGROUPS.map(g=>({lab:'Ôn tập Unit '+g[0]+'-'+g[g.length-1],nums:g}));sc.push({lab:'Tất cả các unit',nums:ALLUNITS.map(u=>u.n)});
+function scopes(own){const sc=[{lab:'Tất cả các unit',nums:ALLUNITS.map(u=>u.n)}].concat(VGROUPS.map(g=>({lab:'Ôn tập Unit '+g[0]+'-'+g[g.length-1],nums:g})));
   ALLUNITS.forEach(u=>sc.push({lab:'Unit '+u.n,nums:[u.n]}));
   let def=0;if(own&&own.length===1){def=sc.findIndex(s=>s.lab==='Unit '+own[0])}return {sc,def}}
 function scopeHTML(sc,cur){return `<div class="scope">${sc.map((s,j)=>`<button data-j="${j}" class="${j===cur?'on':''}">${esc(s.lab)}</button>`).join('')}</div>`}
