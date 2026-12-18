@@ -616,15 +616,13 @@ function flashView(back,own,cur,state){
   document.onkeydown=e=>{if(!$('#fcard')){document.onkeydown=null;return}if(e.key==='ArrowLeft')$('#fprev').click();else if(e.key==='ArrowRight')$('#fnext').click();else if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}};
 }
 function vtestView(back,own,cur,mode,run){
-  const {sc,def}=scopes(own);cur=cur==null?def:cur;mode=mode||'mix';
+  const {sc,def}=scopes(own);cur=cur==null?def:cur;mode='mix';
   const pool=vocabOf(sc[cur].nums);
   if(!run){const qs=shuffle(pool).slice(0,10).map((w,j)=>({w,m:mode==='mix'?['ev','ve','sp'][j%3]:mode}));run={qs,k:0,ok:0,bad:[]}}
-  const MODES=[['mix','Hỗn hợp'],['ev','Anh → Việt'],['ve','Việt → Anh'],['sp','Chính tả']];
-  const top=`<div class="backrow top"><button class="btn alt backbtn" data-bk>◀ Quay lại</button></div><h1>✍️ Test ghi nhớ từ vựng</h1>${scopeHTML(sc,cur)}<div class="vmode">${MODES.map(m=>`<button data-m="${m[0]}" class="${m[0]===mode?'on':''}">${m[1]}</button>`).join('')}</div>`;
+  const top=`<div class="backrow top"><button class="btn alt backbtn" data-bk>◀ Quay lại</button></div><h1>✍️ Test ghi nhớ từ vựng</h1>${scopeHTML(sc,cur)}`;
   const bottom=`<div class="backrow"><button class="btn alt backbtn" data-bk>◀ Quay lại</button></div>`;
   const wire=()=>{spkWire();main.querySelectorAll('[data-bk]').forEach(b=>b.onclick=back);
-    main.querySelectorAll('.scope button').forEach(b=>b.onclick=()=>vtestView(back,own,+b.dataset.j,mode));
-    main.querySelectorAll('.vmode button').forEach(b=>b.onclick=()=>vtestView(back,own,cur,b.dataset.m));};
+    main.querySelectorAll('.scope button').forEach(b=>b.onclick=()=>vtestView(back,own,+b.dataset.j,mode));};
   if(run.k>=run.qs.length){
     main.innerHTML=`<div class="hero">${top}<div class="big">${run.ok} / ${run.qs.length}</div>
       ${run.bad.length?`<h2 class="eh2">Từ cần ôn lại</h2><div class="rvlist">${run.bad.map(w=>vw([w.e,w.v,w.p])).join('')}</div>`:'<div class="enone">🎉 Em nhớ hết các từ rồi!</div>'}
