@@ -243,7 +243,9 @@ u{text-decoration-skip-ink:none}
 .vres{background:#fff;border:3px solid #7bb8ec;border-radius:20px;padding:18px}.vbig{font-size:64px;font-weight:900;color:var(--navy)}.vmsg{font-size:22px;margin:6px 0 12px}
 .vwr{text-align:left;font-size:20px}.vwrow{margin:6px 0;display:flex;gap:8px;align-items:center}
 @media(max-width:640px){.fc{min-height:260px}.fcen{font-size:40px}.fcvi{font-size:30px}.fc .emo.big{font-size:90px}.vqen{font-size:36px}}
-.fcnav .btn{white-space:nowrap;display:inline-flex;flex-direction:row;align-items:center;gap:8px;padding:12px 18px}.fcnav span{white-space:nowrap}.vshape{font-size:24px;letter-spacing:1px}.vshape .sw{display:inline-block;white-space:nowrap;margin:0 10px}.btn.listen:disabled{background:#8aa3a0;opacity:.85;cursor:default}.fcipa{font-size:20px;color:var(--gray);margin:-2px 0 6px}</style>
+.fcnav .btn{white-space:nowrap;display:inline-flex;flex-direction:row;align-items:center;gap:8px;padding:12px 18px}.fcnav span{white-space:nowrap}.vshape{font-size:24px;letter-spacing:1px}.vshape .sw{display:inline-block;white-space:nowrap;margin:0 10px}.btn.listen:disabled{background:#8aa3a0;opacity:.85;cursor:default}.fcipa{font-size:20px;color:var(--gray);margin:-2px 0 6px}u.pu{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-skip-ink:none}
+.vagain{margin-top:18px;text-align:center}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -313,6 +315,8 @@ function confetti(n=24){
 }
 function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function ou(s){return esc(s).replace(/\[(.+?)\]/g,'<u class="pu">$1</u>')}
+function plain(s){return String(s).replace(/[\[\]]/g,'')}
 function norm(s){return String(s).toLowerCase().replace(/[’‘`´]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim()}
 function maxPts(q){return ptsOf(q)}
 function stats(){$('#score').textContent=score;$('#streak').textContent=streak}
@@ -518,7 +522,7 @@ function show(){
   if(q.t==='mc'){
     q._o=shuffle(q.o);
     const lg=q._o.some(x=>x.length>26);
-    h+=`<div class="opts" role="group">`+q._o.map((o,k)=>`<button class="opt${lg?' long':''}" data-k="${k}"><span class="k">${(q.lab||"ABCD")[k]}</span><span>${esc(o)}</span></button>`).join('')+`</div>`;
+    h+=`<div class="opts" role="group">`+q._o.map((o,k)=>`<button class="opt${lg?' long':''}" data-k="${k}"><span class="k">${(q.lab||"ABCD")[k]}</span><span>${ou(o)}</span></button>`).join('')+`</div>`;
   } else if(q.t==='pic'){
     q._oi=shuffle(q.o.map((x,j)=>j));
     h+=`<div class="opts pics" role="group">`+q._oi.map((j,k)=>`<button class="opt pic" data-k="${k}" aria-label="${esc(q.o[j].t||'')}"><span class="k">${(q.lab||'abc')[k]}</span><span class="pm">${mediaHTML(q.o[j])}</span></button>`).join('')+`</div>`;
@@ -630,10 +634,10 @@ function finish(p,detail){
 function answerMC(k){
   if(locked)return;
   const q=QUESTIONS[i];const ok=q._o[k]===q.a;
-  ans[i]=q._o[k];
+  ans[i]=plain(q._o[k]);
   main.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(q._o[j]===q.a)b.classList.add('right');else if(j===k)b.classList.add('wrong')});
   const cb=$('#curblank');if(cb){cb.classList.add(ok?'ok':'bad');cb.textContent=`(${q.bl}) ${q.a}`}
-  finish(ok?ptsOf(q):0,`The answer is: <u>${esc(q.a)}</u>`);
+  finish(ok?ptsOf(q):0,`The answer is: <u>${esc(plain(q.a))}</u>`);
 }
 function answerFix(k){
   if(locked)return;
@@ -675,7 +679,7 @@ function checkOrder(){
   if(locked)return;
   const q=QUESTIONS[i];
   ans[i]=q._cur.join(' ');
-  const ok=q._cur.length>0&&norm(q._cur.join(' '))===norm(q.a);
+  const mine=norm(q._cur.join(' ')),ok=q._cur.length>0&&[q.a].concat(q.al||[]).some(x=>norm(x)===mine);
   $('#chk').disabled=true;$('#clr').disabled=true;
   document.querySelectorAll('.chip').forEach(b=>b.disabled=true);
   finish(ok?ptsOf(q):0,`Correct: <u>${esc(q.a)}</u>`);
@@ -687,7 +691,7 @@ function rightText(q){
   if(q.t==='pic')return `${(q.lab||'abc')[q.a]}. ${q.o[q.a].t}`;
   if(q.t==='para')return q.model;
   if(q.t==='fix'){const seg=q.segs.find(s=>typeof s!=='string'&&s[0]===q.a);return `${q.a} (${seg[1]}) → ${q.fix[0]}`}
-  return q.a;
+  return plain(q.a);
 }
 function questionHTML(q){
   if(q.t==='pic')return (q.ctx?esc(q.ctx).replace(/\n/g,'<br>')+'<br>':'')+esc(q.p)+' → <b class="good">'+esc(q.o[q.a].t)+'</b>';
@@ -970,7 +974,9 @@ function vtView(k,back,sc){
   sc=sc==null?defScope(k):sc;const kind='mix';
   OBV_PIC=new Set(SETS[k].obv||[]);
   const pool=vocabPool(k,sc),all=vocabPool(k,-1);
-  vocabShell('✍️ TEST GHI NHỚ TỪ VỰNG',`<div class="vsel">${scopeSel(k,sc)}<button class="btn alt sm" id="vnew">🔁 Đổi 10 từ khác</button></div><div id="vtq" class="vtq"></div>`,k,back);
+  const multiU=SETS[k].units.length>1,gg=SETS[k].vgroups||[];
+  const chips=`<div class="utabs vchips">${gg.map((x,j)=>`<button data-v="${100+j}" class="${sc===100+j?'on':''}">Ôn tập ${esc(x[2])}</button>`).join('')}${SETS[k].units.map((u,x)=>`<button data-v="${x}" class="${x===sc?'on':''}">${esc(u.t.split(/\s+[–-]\s+/)[0])}</button>`).join('')}</div>`;
+  vocabShell('✍️ TEST GHI NHỚ TỪ VỰNG',`${multiU?chips:''}<div class="vsel">${multiU?'':scopeSel(k,sc)}</div><div id="vtq" class="vtq"></div>`,k,back);
   const N=Math.min(10,pool.length);
   const words=shuffle(pool.slice()).slice(0,N);
   const pat=['ev','ve','sp'];
@@ -995,8 +1001,9 @@ function vtView(k,back,sc){
     if(!q){
       const pct=score/N;
       box.innerHTML=`<div class="vres"><div class="vbig">${score} / ${N}</div><div class="vmsg">${pct>=.9?'Tuyệt vời! 🌟':pct>=.6?'Khá tốt! Ôn thêm vài từ nữa nhé.':'Cố lên! Em xem lại flashcards rồi làm lại nhé.'}</div>
-      ${wrong.length?`<div class="vwr"><b>Từ cần ôn lại</b>${wrong.map(c=>`<div class="vwrow"><button class="spk" data-w="${esc(speakWord(c.en))}" aria-label="Nghe">${SPK_SVG}</button> <b>${esc(c.en)}</b> – ${esc(c.vi)}</div>`).join('')}</div>`:''}</div>`;
+      ${wrong.length?`<div class="vwr"><b>Từ cần ôn lại</b>${wrong.map(c=>`<div class="vwrow"><button class="spk" data-w="${esc(speakWord(c.en))}" aria-label="Nghe">${SPK_SVG}</button> <b>${esc(c.en)}</b> – ${esc(c.vi)}</div>`).join('')}</div>`:''}<div class="vagain"><button class="btn" id="vnew">🔁 Luyện 10 từ khác</button></div></div>`;
       box.querySelectorAll('.spk').forEach(b=>b.onclick=()=>say(b.dataset.w));
+      $('#vnew').onclick=()=>vtView(k,back,sc,kind);
       return;
     }
     const c=q.c;let h=`<div class="vqno">Câu ${n+1} / ${N}</div>`;
@@ -1043,8 +1050,8 @@ function vtView(k,back,sc){
       });
     }
   };
-  $('#vsc').onchange=e=>vtView(k,back,+e.target.value,kind);
-  $('#vnew').onclick=()=>vtView(k,back,sc,kind);
+  if($('#vsc'))$('#vsc').onchange=e=>vtView(k,back,+e.target.value,kind);
+  main.querySelectorAll('.vchips button').forEach(b=>b.onclick=()=>vtView(k,back,+b.dataset.v,kind));
   document.onkeydown=e=>{const nx=$('#vnx');if(nx&&nx.style.display!=='none'&&(e.key==='Enter')&&document.activeElement&&document.activeElement.tagName!=='BUTTON'){nx.click()}};
   show();
 }
