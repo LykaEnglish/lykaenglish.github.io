@@ -98,6 +98,7 @@ button.icon{border:0;background:var(--card);border-radius:999px;padding:6px 12px
 .mbtn:hover,.mbtn:focus-visible{border-color:var(--navy);background:#fff;transform:translateY(-2px)}
 .mbtn .mt{font-family:Cambria,Georgia,serif;font-size:30px;font-weight:700;color:var(--navy)}
 .mbtn .ms{font-size:20px;font-weight:700}
+.mbtn .ms .pn{font-size:14px;font-weight:400;color:var(--gray)}
 .mbtn .mb{font-size:16px;color:var(--gray)}
 .who{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
 .who input{font:inherit;font-size:22px;font-weight:700;padding:10px 14px;border-radius:12px;border:3px solid #cfe0f3;width:min(360px,100%);text-align:center}
@@ -312,7 +313,7 @@ function hub(){
   ACTIVE=false;setSub();CUR=null;QUESTIONS=[];i=0;score=0;streak=0;best=0;res=[];pts=[];ans=[];stats();
   $('#bar').style.width='0';$('.badge').textContent=HUBBADGE;
   main.innerHTML=`<div class="hero"><h1>${esc(HUBTITLE)}</h1><p>${esc(HUBSUB)}</p>
-    <div class="menu">${hubOrder(Object.keys(SETS),OPEN).map(k=>{const s=SETS[k];const f=MEM.who.name?firstOf(k,MEM.who):null;const sv=MEM.who.name?SAVEMAP[fkey(k,WHO)]:null;const sub=sv?`⏸ Đang làm dở: ${(sv.res||[]).filter(x=>x!=null).length} / ${s.q.length} câu${sv.min>0?' · còn '+fmtT(sv.left||0):''}`:f?`Lần 1: ${f.tot} / 100${f.s2?' · Lần 2: '+f.s2.tot+' / 100':''}`:(MEM.best[k]!=null?'Điểm cao nhất: '+MEM.best[k]+' / 100':'Chưa làm bài này');return `<div class="mrow"><button class="mbtn${isOpen(k)?'':' closed'}" data-k="${k}"><span class="mt">${esc(s.title)}</span><span class="ms">${esc(s.sub)} · ${s.q.length} câu · 100 điểm · ${s.min||40} phút</span><span class="mb">${isOpen(k)||f?sub:'&nbsp;'}</span></button><div class="side">${bookOwner(k)===k?`<button class="kbtn" data-k="${k}">📕 Kiến thức<br>cần nắm</button>`:''}${f?`<button class="rvbtn" data-k="${k}">📊 Xem lại<br>kết quả</button>`:''}</div></div>`}).join('')}</div></div>`;
+    <div class="menu">${hubOrder(Object.keys(SETS),OPEN).map(k=>{const s=SETS[k];const f=MEM.who.name?firstOf(k,MEM.who):null;const sv=MEM.who.name?SAVEMAP[fkey(k,WHO)]:null;const sub=sv?`⏸ Đang làm dở: ${(sv.res||[]).filter(x=>x!=null).length} / ${s.q.length} câu${sv.min>0?' · còn '+fmtT(sv.left||0):''}`:f?`Lần 1: ${f.tot} / 100${f.s2?' · Lần 2: '+f.s2.tot+' / 100':''}`:(MEM.best[k]!=null?'Điểm cao nhất: '+MEM.best[k]+' / 100':'Chưa làm bài này');return `<div class="mrow"><button class="mbtn${isOpen(k)?'':' closed'}" data-k="${k}"><span class="mt">${esc(s.title)}</span><span class="ms">${esc(s.sub)} · ${s.q.length} câu · 100 điểm · ${s.min||40} phút${s.title==='First Term Test 1'?' <small class="pn">(đã làm bản giấy)</small>':''}</span><span class="mb">${isOpen(k)||f?sub:'&nbsp;'}</span></button><div class="side">${bookOwner(k)===k?`<button class="kbtn" data-k="${k}">📕 Kiến thức<br>cần nắm</button>`:''}${f?`<button class="rvbtn" data-k="${k}">📊 Xem lại<br>kết quả</button>`:''}</div></div>`}).join('')}</div></div>`;
   main.querySelectorAll('.mbtn').forEach(b=>b.onclick=()=>{
     if(b.classList.contains('closed')){const mb=b.querySelector('.mb'),old=mb.innerHTML;mb.textContent='🔒 Chưa mở';clearTimeout(b._t);b._t=setTimeout(()=>{mb.innerHTML=old},2500);return}
     beep(520,.1);launch(b.dataset.k)});
