@@ -1101,7 +1101,7 @@ function buildMsg(f){
   const t=f.s2;
   if(t)L.push(`Làm lần 2: ${t.tot} điểm – ${t.min} phút${t.tu?' (hết giờ – bài tự động nộp)':''}`);
   L.push(`Làm lại câu sai: ${p.x===0?'không có câu sai':p.tried>0?'Đã làm':'Chưa làm'}`);
-  L.push(`Số câu sai còn lại trong sổ lỗi: ${p.left.length}${p.left.length?' (câu '+p.left.join(', ')+')':''}`);
+  L.push(`Số câu sai còn lại trong Sổ lỗi: ${p.left.length}${p.left.length?' (câu '+p.left.join(', ')+')':''}`);
   return L.join('\n');
 }
 function snapshot(){
