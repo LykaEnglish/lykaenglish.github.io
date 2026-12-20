@@ -448,12 +448,11 @@ function intro(){
       <label for="tm">⏱ Thời gian làm bài:</label><input id="tm" value="${s.min||40}" readonly tabindex="-1"><span>phút</span>
     </div>
     
-    <div class="who"><input id="nm" placeholder="Họ và tên" autocomplete="name" value="${esc(MEM.who.name||'')}"><input id="cl" placeholder="${esc(DEFCLS)}" value="${esc(MEM.who.cls||DEFCLS)}" style="width:min(240px,100%)"></div>
+    <div class="who"><input id="nm" placeholder="Họ và tên" autocomplete="name" value="${esc(MEM.who.name||'')}"></div>
     <div id="whonote" class="hint"></div>
     <div id="resbox"></div>
     <div class="row"><button class="btn" id="go">Bắt đầu / Start ▶</button></div>${ONLY?'':'<div class="backrow"><button class="btn alt backbtn" id="gohome">◀ Quay lại</button></div>'}</div>`;
-  if(!$('#cl').value.trim())$('#cl').value=DEFCLS;
-  const upd=()=>{const w={name:$('#nm').value.trim(),cls:$('#cl').value.trim()};const f=w.name?firstOf(CUR,w):null;
+  const upd=()=>{const w={name:$('#nm').value.trim(),cls:MEM.who.cls||DEFCLS};const f=w.name?firstOf(CUR,w):null;
     $('#whonote').innerHTML=f?`Em đã làm lần 1: <b>${f.tot} / ${maxOf(CUR)}</b>${f.s2?` và lần 2: <b>${f.s2.tot} / ${maxOf(CUR)}</b>`:''}`:'';
     $('#rvbox').innerHTML=(bookOwner(CUR)===CUR?'<button class="kbtn" id="kbtn">📕 Kiến thức cần nắm</button>':'')+(f?'<button class="rvbtn" id="rvbtn">📊 Xem lại kết quả</button>':'');
     if($('#kbtn'))$('#kbtn').onclick=()=>bookView(intro,CUR);
@@ -467,11 +466,11 @@ function intro(){
     $('#go').classList.toggle('hidden',!!sv);$('#tset').classList.toggle('hidden',!!sv);
   };
   const setWho=()=>{
-    const nm=$('#nm').value.trim(),cl=$('#cl').value.trim();
+    const nm=$('#nm').value.trim(),cl=MEM.who.cls||DEFCLS;
     if(!nm){$('#nm').focus();$('#nm').classList.add('need');return false}
     WHO={name:nm,cls:cl};MEM.who=WHO;lsSet('g3hk1_who',WHO);FKEY=fkey(CUR,WHO);return true;
   };
-  $('#nm').oninput=upd;$('#cl').oninput=upd;upd();
+  $('#nm').oninput=upd;upd();
   if($('#gohome'))$('#gohome').onclick=hub;
   wipeUI();
   const go=()=>{
@@ -480,7 +479,7 @@ function intro(){
     LIMITMIN=m;
     beep(520,.1);begin(SETS[CUR].q.map(q=>Object.assign({},q)),'full');
   };
-  $('#go').onclick=go;$('#nm').onkeydown=$('#cl').onkeydown=$('#tm').onkeydown=e=>{if(e.key==='Enter'){if($('#resgo'))$('#resgo').click();else go()}};
+  $('#go').onclick=go;$('#nm').onkeydown=$('#tm').onkeydown=e=>{if(e.key==='Enter'){if($('#resgo'))$('#resgo').click();else go()}};
 }
 function begin(qs,mode){
   if(mode==='full')PRACT={};
@@ -792,7 +791,7 @@ function resultView(k,back){
   const stars=starsOf(cur.tot,k);
   main.innerHTML=`<div class="hero">
     <h1>📊 Kết quả của em</h1>
-    <p style="color:var(--ink);font-size:21px"><b>${esc(SETS[k].title)}</b> (${esc(SETS[k].sub)}) · ${esc(WHO.name)}${WHO.cls?' · '+esc(WHO.cls):''}</p>
+    <p style="color:var(--ink);font-size:21px"><b>${esc(SETS[k].title)}</b> (${esc(SETS[k].sub)}) · ${esc(WHO.name)}</p>
     <div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
     <div class="big">${cur.tot} / ${maxOf(k)}</div>
     ${grid}
@@ -1095,12 +1094,11 @@ function trackProgress(){
 function fmtWhen(d){const p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`}
 function buildMsg(f){
   const L=[],p=prog(f);
-  L.push(RESTITLE);
-  L.push(`Họ tên: ${f.name}${f.cls?' · Lớp: '+f.cls:''}`);
-  L.push(`Bài: ${f.title} (${f.sub})`);
-  L.push(`Làm lần 1: ${f.tot} điểm (${secText(f)}) – ${f.min} phút${f.tu?' (hết giờ – bài tự động nộp)':''} – nộp lúc ${f.when}`);
+  L.push('KẾT QUẢ BÀI: '+String(f.title).replace(/\s*\([^)]*\)/g,'').trim().toUpperCase());
+  L.push(`Họ tên: ${f.name}`);
+  L.push(`Làm lần 1: ${f.tot} điểm – ${f.min} phút${f.tu?' (hết giờ – bài tự động nộp)':''}`);
   const t=f.s2;
-  if(t)L.push(`Làm lần 2: ${t.tot} điểm (${secText(Object.assign({key:f.key},t))}) – ${t.min} phút${t.tu?' (hết giờ – bài tự động nộp)':''} – nộp lúc ${t.when}`);
+  if(t)L.push(`Làm lần 2: ${t.tot} điểm – ${t.min} phút${t.tu?' (hết giờ – bài tự động nộp)':''}`);
   L.push(`Làm lại câu sai: ${p.x===0?'không có câu sai':p.tried>0?'Đã làm':'Chưa làm'}`);
   L.push(`Số câu sai còn lại trong sổ lỗi: ${p.left.length}${p.left.length?' (câu '+p.left.join(', ')+')':''}`);
   return L.join('\n');
