@@ -1100,7 +1100,7 @@ function buildMsg(f){
   L.push(`Bài: ${f.title} (${f.sub})`);
   L.push(`Làm lần 1: ${f.tot} điểm (${secText(f)}) – ${f.min} phút${f.tu?' (hết giờ – bài tự động nộp)':''} – nộp lúc ${f.when}`);
   const t=f.s2;
-  L.push(t?`Làm lần 2: ${t.tot} điểm (${secText(Object.assign({key:f.key},t))}) – ${t.min} phút${t.tu?' (hết giờ – bài tự động nộp)':''} – nộp lúc ${t.when}`:'Làm lần 2: chưa làm');
+  if(t)L.push(`Làm lần 2: ${t.tot} điểm (${secText(Object.assign({key:f.key},t))}) – ${t.min} phút${t.tu?' (hết giờ – bài tự động nộp)':''} – nộp lúc ${t.when}`);
   L.push(`Làm lại câu sai: ${p.x===0?'không có câu sai':p.tried>0?'Đã làm':'Chưa làm'}`);
   L.push(`Số câu sai còn lại trong sổ lỗi: ${p.left.length}${p.left.length?' (câu '+p.left.join(', ')+')':''}`);
   return L.join('\n');
@@ -1115,7 +1115,7 @@ function snapshot(){
 function sendPanel(){
   const f=MEM.first[FKEY];if(!f)return '';
   return `<div class="send"><div class="sh">📤 Gửi kết quả cho giáo viên</div>
-    <div class="sn">Kết quả gửi gồm <b>lần làm 1: ${f.tot} / ${maxOf(CUR)}</b> và <b>lần làm 2: ${f.s2?f.s2.tot+' / '+maxOf(CUR):'chưa làm'}</b>.</div>
+    <div class="sn">Kết quả gửi gồm <b>lần làm 1: ${f.tot} / ${maxOf(CUR)}</b>${f.s2?` và <b>lần làm 2: ${f.s2.tot} / ${maxOf(CUR)}</b>`:''}.</div>
     <div class="row" style="margin-top:8px"><button class="btn" id="sendbtn">Sao chép kết quả gửi cho GV 📋</button></div>
     <div id="sendbox"></div></div>`;
 }
