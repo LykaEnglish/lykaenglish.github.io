@@ -341,11 +341,10 @@ function intro(){
   main.innerHTML=`<div class="hero"><h1>${esc(s.title)}</h1><div class="row" id="rvbox"></div><p>${esc(GRADE)} · ${esc(s.sub)}</p>
     <div class="tset" id="tset"><label for="nq">Số câu:</label><input id="nq" value="${s.q.length}" readonly tabindex="-1"><span>câu</span>
       <label for="tm">⏱ Thời gian làm bài:</label><input id="tm" value="${s.min||40}" readonly tabindex="-1"><span>phút</span></div>
-    <div class="who"><input id="nm" placeholder="Họ và tên" autocomplete="name" value="${esc(MEM.who.name||'')}"><input id="cl" placeholder="${esc(CLSDEF)}" value="${esc(MEM.who.cls||CLSDEF)}" style="width:min(240px,100%)"></div>
+    <div class="who"><input id="nm" placeholder="Họ và tên" autocomplete="name" value="${esc(MEM.who.name||'')}"></div>
     <div id="whonote" class="hint"></div><div id="resbox"></div>
     <div class="row"><button class="btn" id="go">Bắt đầu / Start ▶</button></div>${ONLY?'':'<div class="backrow"><button class="btn alt backbtn" id="gohome">◀ Quay lại</button></div>'}</div>`;
-  if(!$('#cl').value.trim())$('#cl').value=CLSDEF;
-  const upd=()=>{const w={name:$('#nm').value.trim(),cls:$('#cl').value.trim()};const f=w.name?firstOf(CUR,w):null;
+  const upd=()=>{const w={name:$('#nm').value.trim(),cls:MEM.who.cls||CLSDEF};const f=w.name?firstOf(CUR,w):null;
     $('#whonote').innerHTML=f?`Em đã làm lần 1: <b>${f.tot} / 100</b>${f.s2?` và lần 2: <b>${f.s2.tot} / 100</b>`:''}`:'';
     $('#rvbox').innerHTML=(bookOwner(CUR)===CUR?'<button class="kbtn" id="kbtn">📕 Kiến thức cần nắm</button>':'')+(f?'<button class="rvbtn" id="rvbtn">📊 Xem lại kết quả</button>':'');
     if($('#kbtn'))$('#kbtn').onclick=()=>bookView(intro,CUR);
@@ -358,14 +357,14 @@ function intro(){
     } else box.innerHTML='';
     $('#go').classList.toggle('hidden',!!sv);$('#tset').classList.toggle('hidden',!!sv);
   };
-  const setWho=()=>{const nm=$('#nm').value.trim(),cl=$('#cl').value.trim();
+  const setWho=()=>{const nm=$('#nm').value.trim(),cl=MEM.who.cls||CLSDEF;
     if(!nm){$('#nm').focus();$('#nm').classList.add('need');return false}
     WHO={name:nm,cls:cl};MEM.who=WHO;lsSet(LSKEY+'_who',WHO);FKEY=fkey(CUR,WHO);return true;};
-  $('#nm').oninput=upd;$('#cl').oninput=upd;upd();
+  $('#nm').oninput=upd;upd();
   if($('#gohome'))$('#gohome').onclick=hub;
   wipeUI();
   const go=()=>{if(!setWho())return;let m=SETS[CUR].min;if(typeof m!=='number'||m<0)m=40;LIMITMIN=m;beep(520,.1);begin(SETS[CUR].q.map(q=>Object.assign({},q)),'full');};
-  $('#go').onclick=go;$('#nm').onkeydown=$('#cl').onkeydown=e=>{if(e.key==='Enter'){if($('#resgo'))$('#resgo').click();else go()}};
+  $('#go').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter'){if($('#resgo'))$('#resgo').click();else go()}};
 }
 function begin(qs,mode){
   if(mode==='full')PRACT={};
@@ -555,7 +554,7 @@ function resultView(k,back){
   const grid=`<div class="review">${SETS[k].q.map(q=>{const st=wr[q._n]||'y';return `<span class="${st}">${q._n} ${st==='y'?'✓':st==='h'?'½':'✗'}</span>`}).join('')}</div>`;
   const stars=cur.tot>=90?3:cur.tot>=70?2:cur.tot>=40?1:0;
   main.innerHTML=`<div class="hero"><h1>📊 Kết quả của em</h1>
-    <p style="color:var(--ink);font-size:21px"><b>${esc(SETS[k].title)}</b> (${esc(SETS[k].sub)}) · ${esc(WHO.name)}${WHO.cls?' · '+esc(WHO.cls):''}</p>
+    <p style="color:var(--ink);font-size:21px"><b>${esc(SETS[k].title)}</b> (${esc(SETS[k].sub)}) · ${esc(WHO.name)}</p>
     <div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div><div class="big">${cur.tot} / 100</div>${grid}
     ${actsHTML(left.map(q=>({q,st:b[k+'|'+q._n].st,mine:b[k+'|'+q._n].mine})),true)}
     <div class="row">${left.length?`<button class="btn bigredo redo hidden" id="redo2">Làm lại câu sai (${left.length})</button>`:''}<button class="btn alt" id="again">Làm lại cả bài ↻</button></div>
@@ -660,9 +659,9 @@ function trackProgress(){const f=MEM.first[FKEY];if(!f)return;prog(f);
   lsSet(LSKEY+'_first',MEM.first);}
 function fmtWhen(d){const p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`}
 function buildMsg(f){const L=[],p=prog(f),[m1,m2]=partMax(f.key);
-  L.push(MSGTITLE);L.push(`Họ tên: ${f.name}${f.cls?' · Lớp: '+f.cls:''}`);L.push(`Bài: ${f.title} (${f.sub})`);
-  L.push(`Làm lần 1: ${f.tot} điểm (Trắc nghiệm ${f.p1}/${m1} · Tự luận ${f.p2}/${m2}) – ${f.min} phút${f.tu?' (hết giờ – bài tự động nộp)':''} – nộp lúc ${f.when}`);
-  const t=f.s2;if(t)L.push(`Làm lần 2: ${t.tot} điểm (Trắc nghiệm ${t.p1}/${m1} · Tự luận ${t.p2}/${m2}) – ${t.min} phút${t.tu?' (hết giờ – bài tự động nộp)':''} – nộp lúc ${t.when}`);
+  L.push('KẾT QUẢ BÀI: '+String(f.title).replace(/\s*\([^)]*\)/g,'').trim().toUpperCase());L.push(`Họ tên: ${f.name}`);
+  L.push(`Làm lần 1: ${f.tot} điểm – ${f.min} phút${f.tu?' (hết giờ – bài tự động nộp)':''}`);
+  const t=f.s2;if(t)L.push(`Làm lần 2: ${t.tot} điểm – ${t.min} phút${t.tu?' (hết giờ – bài tự động nộp)':''}`);
   L.push(`Làm lại câu sai: ${p.x===0?'không có câu sai':p.tried>0?'Đã làm':'Chưa làm'}`);
   L.push(`Số câu sai còn lại trong sổ lỗi: ${p.left.length}${p.left.length?' (câu '+p.left.join(', ')+')':''}`);return L.join('\n');}
 function snapshot(){const [p1,p2]=sums();const s=SETS[CUR];
