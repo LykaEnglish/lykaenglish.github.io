@@ -541,7 +541,7 @@ function show(){
   } else {
     q._cur=[];
     h+=`<div class="slot" id="slot" aria-label="Your sentence"></div><div class="chips" id="chips"></div>
-        <div class="row"><button class="btn alt" id="clr">Làm lại</button><button class="btn" id="chk">Check ✔</button></div>`;
+        <div class="row"><button class="btn" id="chk">Check ✔</button></div>`;
   }
   h+=`<div class="fb" id="fb" role="status" aria-live="polite"></div><div class="row"><button class="btn hidden" id="next"></button></div>`;
   main.innerHTML=h;
@@ -551,7 +551,7 @@ function show(){
   if(q.t==='para'){const ta=$('#pa');ta.focus();ta.oninput=()=>{const n=wordCount(ta.value);const wc=$('#wc');wc.textContent=n+' words';wc.classList.toggle('good',n>=30&&n<=40)};$('#chk').onclick=checkPara}
   if(q.t==='fix') main.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answerFix(+b.dataset.k));
   if(q.t==='write'){const inp=$('#ans');inp.focus();$('#chk').onclick=checkWrite;inp.onkeydown=e=>{if(e.key==='Enter')checkWrite()}}
-  if(q.t==='order'){q._pool=shuffle(q.w);drawOrder();$('#clr').onclick=()=>{q._cur=[];drawOrder()};$('#chk').onclick=checkOrder}
+  if(q.t==='order'){q._pool=shuffle(q.w);drawOrder();$('#chk').onclick=checkOrder}
 }
 function drawOrder(){
   const q=QUESTIONS[i];
@@ -680,7 +680,7 @@ function checkOrder(){
   const q=QUESTIONS[i];
   ans[i]=q._cur.join(' ');
   const mine=norm(q._cur.join(' ')),ok=q._cur.length>0&&[q.a].concat(q.al||[]).some(x=>norm(x)===mine);
-  $('#chk').disabled=true;$('#clr').disabled=true;
+  $('#chk').disabled=true;
   document.querySelectorAll('.chip').forEach(b=>b.disabled=true);
   finish(ok?ptsOf(q):0,`Correct: <u>${esc(q.a)}</u>`);
 }
