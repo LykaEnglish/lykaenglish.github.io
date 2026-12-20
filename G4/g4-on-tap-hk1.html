@@ -1097,6 +1097,7 @@ function buildMsg(f){
   L.push('KẾT QUẢ BÀI: '+String(f.title).replace(/\s*\([^)]*\)/g,'').trim().toUpperCase());
   L.push(`Họ tên: ${f.name}`);
   L.push(`Làm lần 1: ${f.tot} điểm – ${f.min} phút${f.tu?' (hết giờ – bài tự động nộp)':''}`);
+  L.push(`Các câu sai: ${p.x?f.wn.slice().sort((a,b)=>a-b).join(', '):'không có câu sai'}`);
   const t=f.s2;
   if(t)L.push(`Làm lần 2: ${t.tot} điểm – ${t.min} phút${t.tu?' (hết giờ – bài tự động nộp)':''}`);
   L.push(`Làm lại câu sai: ${p.x===0?'không có câu sai':p.tried>0?'Đã làm':'Chưa làm'}`);
