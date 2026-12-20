@@ -409,7 +409,7 @@ function show(){
       :`<div class="typebox"><input id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer"><button class="btn" id="chk">Check ✔</button></div>`;
   } else {
     q._cur=[];
-    h+=`<div class="slot" id="slot" aria-label="Your sentence"></div><div class="chips" id="chips"></div><div class="row"><button class="btn alt" id="clr">Làm lại</button><button class="btn" id="chk">Check ✔</button></div>`;
+    h+=`<div class="slot" id="slot" aria-label="Your sentence"></div><div class="chips" id="chips"></div><div class="row"><button class="btn" id="chk">Check ✔</button></div>`;
   }
   h+=`<div class="fb" id="fb" role="status" aria-live="polite"></div><div class="row"><button class="btn hidden" id="next"></button></div>`;
   main.innerHTML=h;
@@ -417,7 +417,7 @@ function show(){
   if(q.t==='fix') main.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answerFix(+b.dataset.k));
   if(q.t==='write'){const inp=$('#ans');inp.focus();$('#chk').onclick=checkWrite;inp.onkeydown=e=>{if(e.key==='Enter')checkWrite()};
     if(q.say){const b=$('#sayq');b.onclick=()=>{say(q.say);b.classList.add('on');setTimeout(()=>b.classList.remove('on'),900)};setTimeout(()=>say(q.say),300)}}
-  if(q.t==='order'){q._pool=shuffle(q.w);drawOrder();$('#clr').onclick=()=>{q._cur=[];drawOrder()};$('#chk').onclick=checkOrder}
+  if(q.t==='order'){q._pool=shuffle(q.w);drawOrder();$('#chk').onclick=checkOrder}
 }
 function drawOrder(){
   const q=QUESTIONS[i];const used={};q._cur.forEach(w=>used[w]=(used[w]||0)+1);
@@ -499,7 +499,7 @@ function checkWrite(){
 function checkOrder(){
   if(locked)return;const q=QUESTIONS[i];ans[i]=q._cur.join(' ');
   const ok=q._cur.length>0&&norm(q._cur.join(' '))===norm(q.a);
-  $('#chk').disabled=true;$('#clr').disabled=true;document.querySelectorAll('.chip').forEach(b=>b.disabled=true);
+  $('#chk').disabled=true;document.querySelectorAll('.chip').forEach(b=>b.disabled=true);
   finish(ok?maxPts(q):0,`Correct: <u>${esc(q.a)}</u>`);
 }
 function next(){const k=nextTarget();if(k<0)return end();i=k;show();window.scrollTo(0,0)}
