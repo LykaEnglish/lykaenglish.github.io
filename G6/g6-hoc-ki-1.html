@@ -661,7 +661,7 @@ function fmtWhen(d){const p=n=>String(n).padStart(2,'0');return `${p(d.getDate()
 function buildMsg(f){const L=[],p=prog(f),[m1,m2]=partMax(f.key);
   L.push('KẾT QUẢ BÀI: '+String(f.title).replace(/\s*\([^)]*\)/g,'').trim().toUpperCase());L.push(`Họ tên: ${f.name}`);
   L.push(`Làm lần 1: ${f.tot}/${R2(m1+m2)} điểm – ${f.min} phút${f.tu?' (hết giờ – bài tự động nộp)':''}`);
-  L.push(`Các câu sai: ${p.x?f.wn.slice().sort((a,b)=>a-b).join(', '):'không có câu sai'}`);
+  L.push(`Câu sai: ${p.x?f.wn.slice().sort((a,b)=>a-b).join(', '):'không có câu sai'}`);
   const t=f.s2;if(t)L.push(`Làm lần 2: ${t.tot}/${R2(m1+m2)} điểm – ${t.min} phút${t.tu?' (hết giờ – bài tự động nộp)':''}`);
   L.push(`Làm lại câu sai: ${p.x===0?'không có câu sai':p.tried>0?'Đã làm':'Chưa làm'}`);
   L.push(`Số câu sai còn lại trong Sổ lỗi: ${p.left.length}${p.left.length?' (câu '+p.left.join(', ')+')':''}`);return L.join('\n');}
