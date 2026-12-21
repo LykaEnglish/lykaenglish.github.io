@@ -760,9 +760,12 @@ function checkWrite(){
   const v=norm(raw);
   ans[i]=raw;
   const ok=!!v&&q.al.some(a=>norm(a)===v);
+  // viết câu từ gợi ý (complete sentence): sai nhỏ về mạo từ a/an/the (thiếu hoặc thừa) thì được một nửa điểm, không mất hết
+  const noart=t=>norm(t).split(' ').filter(w=>w!=='the'&&w!=='a'&&w!=='an').join(' ');
+  const minor=!ok&&!!v&&(q.minor||/complete sentence/i.test(q.p||''))&&q.al.some(a=>noart(a)===noart(v));
   $('#ans').disabled=true;$('#chk').disabled=true;if(q._gap)$('#ans').classList.add(ok?'ok':'bad');
   const cb=$('#curblank');if(cb){cb.classList.add(ok?'ok':'bad');cb.textContent=`(${q.bl}) ${q.a}`}
-  finish(ok?ptsOf(q):0,`Đáp án: <u>${esc(q.a)}</u>`);
+  finish(ok?ptsOf(q):minor?ptsOf(q)/2:0,`Đáp án: <u>${esc(q.a)}</u>${minor?' (thiếu hoặc thừa a/an/the: trừ một nửa điểm)':''}`);
 }
 function checkOrder(){
   if(locked)return;
