@@ -589,7 +589,7 @@ function show(){
   let h=`<div class="qno"><span class="part ${redo?'redo':''}">${redo?'Làm lại câu sai':partLabel(q)}</span>${redo?`Câu ${q._n} (gốc) · ${i+1} / ${QUESTIONS.length}`:(QUESTIONS[i].tk?`Bài ${QUESTIONS[i].tn}${QUESTIONS[i].tm>1?` · câu ${QUESTIONS[i].ti} / ${QUESTIONS[i].tm}`:''}`:`Question ${i+1} / ${QUESTIONS.length}`)} · ${maxPts(q)} điểm</div>`;
   const RD=isRD(q);
   h+=picHTML(q)+(RD?`<div class="rd2"><div class="rdl" style="--rf:${rdSize(q)}px">${ctxHTML(q)}</div><div class="rdr">`:ctxHTML(q));
-  const pr=esc(q.p).replace('____','<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>');
+  const pr=esc(q.p).replace(/_{4,}/,'<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>');
   h+=`<div class="prompt">${pr}</div>`+listenHTML(q);
   if(q.t==='mc'){
     q._o=q.fixed?q.o.slice():shuffle(q.o);
@@ -608,8 +608,8 @@ function show(){
   } else if(q.t==='write'){
     q._gap=!q.ctxid&&!q.say&&!q.dict&&!q.lead&&!!q.src&&q.src.includes('____');   // điền vào chỗ trống: ô nhập nằm ngay tại chỗ trống trong câu
     if(q.dict)h+=`<div class="src srcsay"><button class="spk lg" id="sayq" aria-label="Nghe">${SPK_SVG}</button><span>${esc(q.src)}</span>${q.ipa?`<span class="vp">${esc(q.ipa)}</span>`:''}</div><div class="pat">${q.a.split('').map(c=>c===' '?'&nbsp;&nbsp;':'_').join(' ')}</div>`;
-    if(q._gap)h+=`<div class="src">${ou(q.src).replace('____','<input id="ans" class="ginp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer">')}</div>`;
-    else if(!q.ctxid&&!q.say&&!q.dict)h+=`<div class="src">${ou(q.src).replace('____','<span class="blank">&nbsp;</span>')}</div>`;
+    if(q._gap)h+=`<div class="src">${ou(q.src).replace(/_{4,}/,'<input id="ans" class="ginp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer">')}</div>`;
+    else if(!q.ctxid&&!q.say&&!q.dict)h+=`<div class="src">${ou(q.src).replace(/_{4,}/,'<span class="blank">&nbsp;</span>')}</div>`;
     if(q.hint&&!q.lead)h+=`<div class="hint"><i>${esc(q.hint)}</i></div>`;
     if(q._gap)h+=`<div class="row"><button class="btn" id="chk">Check ✔</button></div>`;
     else h+=q.lead?`<div class="typebox leadbox"><span class="lead">→ <b>${esc(q.lead)}</b></span><input id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer"><button class="btn" id="chk">Check ✔</button></div>`
@@ -662,7 +662,7 @@ function drawAssign(){
     const v=q._v[k],pic=r.emo?`<span class="emo">${r.emo}</span>`:'';
     let t=r.s?esc(r.s):'';
     const val=v!=null?`<span class="av">${esc(v)}</span>`:'<span class="av empty">?</span>';
-    if(t.includes('____'))t=t.replace('____',v!=null?`<span class="ablank on">${esc(v)}</span>`:'<span class="ablank">&nbsp;&nbsp;&nbsp;&nbsp;</span>');
+    if(t.includes('____'))t=t.replace(/_{4,}/,v!=null?`<span class="ablank on">${esc(v)}</span>`:'<span class="ablank">&nbsp;&nbsp;&nbsp;&nbsp;</span>');
     return `<button class="arow${k===q._act?' asel':''}${v!=null?' set':''}" data-r="${k}"><span class="an">${r.n||k+1}</span>${pic}<span class="at">${t}</span>${r.s&&r.s.includes('____')?'':val}</button>`}).join('');
   $('#achips').innerHTML=q.chips.map((c,k)=>{
     const dis=q.uniq&&used.has(c.v);
@@ -918,7 +918,7 @@ function questionHTML(q){
   if(q.t==='para')return esc(q.p);
   if(q.t==='cloze')return esc(q.p)+'<br>'+esc(q.ctx).replace(/\{(\d+)\}/g,(m,n)=>`<b class="good">(${n}) ${esc(q.items[n-1].a)}</b>`);
   if(q.t==='assign'&&q.cols)return esc(q.p)+'<br>'+q.cats.map(c=>`<b>${esc(c)}</b>: <b class="good">${esc(q.rows.filter(r=>r.a===c).map(r=>r.s).join(', '))}</b>`).join('<br>');
-  if(q.t==='assign')return esc(q.p)+'<br>'+q.rows.map((r,k)=>`${r.n||k+1}. ${r.emo||''} ${esc((r.s||'').replace('____','___'))} → <b class="good">${esc(r.a)}</b>`).join('<br>');
+  if(q.t==='assign')return esc(q.p)+'<br>'+q.rows.map((r,k)=>`${r.n||k+1}. ${r.emo||''} ${esc((r.s||'').replace(/_{4,}/,'___'))} → <b class="good">${esc(r.a)}</b>`).join('<br>');
   if(q.t==='write'&&q.dict)return esc(q.src)+' → <b class="good">'+esc(q.a)+'</b>';
   if(q.t==='write'&&q.say&&!q.ctxid)return esc(q.p)+' → <b class="good">'+esc(q.a)+'</b>';
   if(q.say&&q.t==='mc')return esc(q.p)+' → <b class="good">'+esc(q.a)+'</b>';
@@ -929,7 +929,7 @@ function questionHTML(q){
     }).join('');
   }
   if(q.t==='order')return esc(q.w.join(' / '))+' → <b class="good">'+esc(q.a)+'</b>';
-  if(q.t==='write'&&!q.ctxid)return ou(q.src).replace('____',`<b class="good">${esc(q.a)}</b>`)+(q.src.includes('____')?'':` → <b class="good">${esc(q.a)}</b>`);
+  if(q.t==='write'&&!q.ctxid)return ou(q.src).replace(/_{4,}/,`<b class="good">${esc(q.a)}</b>`)+(q.src.includes('____')?'':` → <b class="good">${esc(q.a)}</b>`);
   if(q.ctxid){
     const grp=ALLQ().filter(x=>x.ctxid===q.ctxid);
     const parts=q.ctx.split(/(?<=[.!?”])\s+/);
@@ -940,7 +940,7 @@ function questionHTML(q){
     return `<span class="tag">Chỗ trống (${q.bl})</span> …${sent}`;
   }
   const pr=esc(q.p);
-  return pr.includes('____')?pr.replace('____',`<b class="good">${esc(plain(q.a))}</b>`):pr;
+  return pr.includes('____')?pr.replace(/_{4,}/,`<b class="good">${esc(plain(q.a))}</b>`):pr;
 }
 function actsHTML(list,sendOK){
   const n=list.length,f=MEM.first[FKEY];
@@ -1152,7 +1152,7 @@ function unitsHTML(list){
   const E=esc,HL=(t,on)=>esc(t).replace(/\[([^\]]+)\]/g,on?'<mark class="prep">$1</mark>':'$1');   // chỉ mục Collocation tô giới từ; ví dụ và mục khác bỏ dấu ngoặc
   return `<div class="elist">`+list.map(u=>`<div class="tcard"><div class="eh"><span class="en">${E(u.t)}</span></div>
     <div class="tsec"><b>A. Vocabulary – Từ vựng</b>${u.vg?u.vg.map(g=>`<div class="vsub">${E(g[0])}</div><div class="vgrid">${g[1].map(w=>`<div class="vw${w[0].length>22?' wd':''}"><button class="spk" data-w="${E(w[0].replace(/ \(.*$/,'').replace(/ \/ .*$/,''))}" aria-label="Nghe">${SPK_SVG}</button><div class="vt"><span class="ve">${E(w[0])}</span>${w[2]?`<span class="vp">${E(w[2])}</span>`:''}<span class="vv">${E(w[1])}</span></div></div>`).join('')}</div>`).join(''):`<div class="vgrid">${u.v.map(w=>`<div class="vw${w[0].length>22?' wd':''}"><button class="spk" data-w="${E(w[0].replace(/ \(.*$/,'').replace(/ \/ .*$/,''))}" aria-label="Nghe">${SPK_SVG}</button><div class="vt"><span class="ve">${E(w[0])}</span>${w[2]?`<span class="vp">${E(w[2])}</span>`:''}<span class="vv">${E(w[1])}</span></div></div>`).join('')}</div>`}</div>
-    ${u.s.length?`<div class="tsec"><b>B. Structures – Mẫu câu</b>${u.s.map(x=>`<div class="sblk"><div class="sh2">${E(x.h)}</div><ul class="tr">${x.p.map(p=>`<li><b>${HL(p,/^Collocation/i.test(x.h))}</b></li>`).join('')}</ul>${x.x.length?`<div class="tx"><b>Ví dụ:</b>${x.x.map(e=>`<div>• ${HL(e[0],false)}${e[1]?` <i>(${E(e[1])})</i>`:''}</div>`).join('')}</div>`:''}</div>`).join('')}</div>`:''}${(u.pr&&u.pr.length)?`<div class="tsec"><b>${u.s.length?'C':'B'}. Pronunciation – Phát âm</b><div class="prow">${u.pr.map(x=>`<span class="pitem"><button class="spk" data-w="${E(x[1])}" aria-label="Nghe">${SPK_SVG}</button><span class="pph">${E(x[0])}</span> <b>${E(x[1])}</b></span>`).join('')}</div></div>`:''}</div>`).join('')+`</div>`;
+    ${u.s.length?`<div class="tsec"><b>B. Structures – Mẫu câu</b>${u.s.map(x=>`<div class="sblk"><div class="sh2">${E(x.h)}</div><ul class="tr">${x.p.map(p=>{const VIC=/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i,m=p.match(/^([^()]+?) \(([^()]*)\)(.*)$/);const on=/^Collocation/i.test(x.h);if(m&&!VIC.test(m[1].replace(/\+ .*$/,''))&&VIC.test(m[2])){const rest=m[3].replace(/^:\s*/,'').trim();return `<li><b>${HL(m[1],on)}</b>${/[.!?]$/.test(m[1])?' ':': '}${E(m[2])}${rest?` – ${HL(rest,false)}`:''}</li>`}return `<li><b>${HL(p,on)}</b></li>`}).join('')}</ul>${x.x.length?`<div class="tx"><b>Ví dụ:</b>${x.x.map(e=>`<div>• ${HL(e[0],false)}${e[1]?` <i>(${E(e[1])})</i>`:''}</div>`).join('')}</div>`:''}</div>`).join('')}</div>`:''}${(u.pr&&u.pr.length)?`<div class="tsec"><b>${u.s.length?'C':'B'}. Pronunciation – Phát âm</b><div class="prow">${u.pr.map(x=>`<span class="pitem"><button class="spk" data-w="${E(x[1])}" aria-label="Nghe">${SPK_SVG}</button><span class="pph">${E(x[0])}</span> <b>${E(x[1])}</b></span>`).join('')}</div></div>`:''}</div>`).join('')+`</div>`;
 }
 
 /* ---------- Flashcards và test từ vựng (Kiến thức cần nắm, bài dạng units) ---------- */
