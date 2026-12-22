@@ -471,7 +471,7 @@ function hubCols(){
       return mrow(k,false)}).join('')};
   const allB=new Set(ord.map(bookKeyOf)),oneBar=HUBGROUPS.length>1&&allB.size===1&&ord.length>1;
   const kbar=oneBar?`<div class="kbar"><button class="kbtn kwide" data-k="${ord[0]}">📕 Kiến thức cần nắm<span class="kws"> · ${SETS[ord[0]].sub}</span></button></div>`:'';
-  return kbar+`<div class="mcols${HUBGROUPS.length<2?' one':''}">${HUBGROUPS.map(g=>`<div class="mcol">${g[0]?`<h2 class="mgh">${g[0]}</h2>`:''}<div class="menu">${col(g)}</div></div>`).join('')}</div>`;
+  return `<div class="mcols${HUBGROUPS.length<2?' one':''}">${HUBGROUPS.map(g=>`<div class="mcol">${g[0]?`<h2 class="mgh">${g[0]}</h2>`:''}${kbar}<div class="menu">${col(g)}</div></div>`).join('')}</div>`;
 }
 function hub(){
   ACTIVE=false;setSub();CUR=null;QUESTIONS=[];i=0;score=0;streak=0;best=0;res=[];pts=[];ans=[];stats();
