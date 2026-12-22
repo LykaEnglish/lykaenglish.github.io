@@ -23,6 +23,7 @@ button.icon{border:0;background:var(--card);border-radius:999px;padding:6px 12px
 .part{display:inline-block;background:#fff3c4;color:#7a5b00;font-weight:700;font-size:14px;letter-spacing:.05em;text-transform:uppercase;border-radius:8px;padding:3px 10px;margin-right:8px}
 .qno{color:var(--gray);font-weight:700;font-size:16px;letter-spacing:.04em;text-transform:uppercase}
 .prompt{font-size:28px;font-weight:700;margin:8px 0 14px;line-height:1.3}
+.prompt.rdp{font-size:18px;font-weight:600;color:#4a5878;margin:6px 0 8px}
 .prompt .blank{display:inline-block;min-width:110px;border-bottom:4px solid var(--navy);text-align:center;color:var(--navy)}
 .ctx{background:#f6faff;border-left:6px solid var(--navy);border-radius:10px;padding:12px 16px;margin:8px 0 14px;font-size:19px;line-height:1.7;font-weight:400}
 .ctx .cur{background:#fff3c4;border-radius:6px;padding:1px 8px;font-weight:700;color:var(--navy);border-bottom:3px solid var(--navy)}
@@ -599,9 +600,11 @@ function show(){
   if(res[i]!==undefined)return showReview();
   const redo=MODE==='redo';
   let h=`<div class="qno"><span class="part ${redo?'redo':''}">${redo?'Làm lại câu sai':partLabel(q)}</span>${redo?`Câu ${q._n} (gốc) · ${i+1} / ${QUESTIONS.length}`:(QUESTIONS[i].tk?`Bài ${QUESTIONS[i].tn}${QUESTIONS[i].tm>1?` · câu ${QUESTIONS[i].ti} / ${QUESTIONS[i].tm}`:''}`:`Question ${i+1} / ${QUESTIONS.length}`)} · ${maxPts(q)} điểm</div>`;
-  h+=picHTML(q)+ctxHTML(q);
+  // bài đọc hiểu trả lời câu hỏi (write có đoạn văn): đề bài chung hiện nhỏ, đứng trước đoạn văn
+  const rd=q.t==='write'&&!!q.ctx&&!q.ctxid&&!q.say&&!q.dict;
+  h+=picHTML(q)+(rd?`<div class="prompt rdp">${esc(q.p)}</div>`:'')+ctxHTML(q);
   const pr=esc(q.p).replace('____','<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>');
-  h+=`<div class="prompt">${pr}</div>`+listenHTML(q);
+  h+=(rd?'':`<div class="prompt">${pr}</div>`)+listenHTML(q);
   if(q.t==='mc'){
     q._o=q.fixed?q.o.slice():shuffle(q.o);
     const lg=q._o.some(x=>x.length>26);
@@ -862,6 +865,38 @@ function checkFix(){
   else{res[i]='h';streak=0;sNO();feedback('half',`Được một nửa điểm: +${ptsOf(q)/2} / ${ptsOf(q)}.`,`Sửa đúng: <u>${esc(q.fix[0])}</u>. Câu đúng: ${esc(q.full)}`)}
   stats();showNext();
 }
+/* Đặt câu hỏi cho phần gạch chân: đúng từ để hỏi, chia đúng động từ/trợ động từ, chỉ chép chưa đủ phần thông tin còn lại (vd thiếu -s của danh từ: letter / letters) thì được một nửa điểm */
+const AUXW=new Set('do does did is are am was were has have had will would can could should must may might shall'.split(' '));
+const PRONS=new Set('i you he she it we they'.split(' '));
+/* khoảng cách sửa (thêm, bớt, đổi, đảo 2 chữ liền nhau = 1) để nhận lỗi chính tả nhẹ */
+function ed1(a,b){
+  if(a===b)return 0;
+  const m=a.length,n=b.length;if(Math.abs(m-n)>1)return 9;
+  const d=[];for(let x=0;x<=m;x++){d[x]=[x];}for(let y=0;y<=n;y++)d[0][y]=y;
+  for(let x=1;x<=m;x++)for(let y=1;y<=n;y++){
+    d[x][y]=Math.min(d[x-1][y]+1,d[x][y-1]+1,d[x-1][y-1]+(a[x-1]===b[y-1]?0:1));
+    if(x>1&&y>1&&a[x-1]===b[y-2]&&a[x-2]===b[y-1])d[x][y]=Math.min(d[x][y],d[x-2][y-2]+1);
+  }
+  return d[m][n];
+}
+function qpartHalf(q,v,al){
+  if(!/question for the underlined|question for the underlined part/i.test(q.p||'')||!v)return false;
+  const toks=t=>norm(t).split(' ').filter(w=>w!=='the'&&w!=='a'&&w!=='an'),st=w=>w.replace(/(ies|es|s)$/,'');
+  const vt=toks(v);
+  return (al||q.al||[q.a]).some(a=>{
+    const at=toks(a);if(at.length!==vt.length)return false;
+    /* phần đầu bắt buộc đúng tuyệt đối: từ để hỏi, trợ động từ, chủ ngữ là đại từ và động từ chính (chia đúng động từ) */
+    const k=at.findIndex(w=>AUXW.has(w)),strict=k>=0?(PRONS.has(at[k+1])?k+3:k+2):2;
+    let typo=0;
+    return at.every((w,j)=>{
+      if(w===vt[j])return true;
+      if(j<strict)return false;
+      if(st(w)===st(vt[j]))return true;                       /* thiếu/thừa -s của danh từ (letter / letters) */
+      if(w.length>=5&&vt[j].length>=4&&ed1(w,vt[j])===1&&typo<1){typo++;return true}   /* sai chính tả nhẹ một từ */
+      return false;
+    });
+  });
+}
 function checkWrite(){
   if(locked)return;
   const q=QUESTIONS[i];let raw=$('#ans').value.trim();
@@ -873,11 +908,11 @@ function checkWrite(){
   const noart=t=>norm(t).split(' ').filter(w=>w!=='the'&&w!=='a'&&w!=='an').join(' ');
   const minor=!ok&&!!v&&(q.minor||/complete sentence/i.test(q.p||''))&&q.al.some(a=>noart(a)===noart(v));
   // trả lời câu hỏi bài đọc: đúng thông tin nhưng chưa là câu đầy đủ (q.half) thì được một nửa điểm
-  const part=!ok&&!!v&&(q.half||[]).some(a=>norm(a)===v);
+  const part=!ok&&!!v&&((q.half||[]).some(a=>norm(a)===v)||qpartHalf(q,v));
   $('#ans').disabled=true;$('#chk').disabled=true;if(q._gap)$('#ans').classList.add(ok?'ok':'bad');
   const cb=$('#curblank');if(cb){cb.classList.add(ok?'ok':'bad');cb.textContent=`(${q.bl}) ${q.a}`}
   const nice=ok&&q.alt&&q.alt.some(a=>norm(a)===v);
-  finish(ok?ptsOf(q):(minor||part)?ptsOf(q)/2:0,`Đáp án: <u>${esc(q.a)}</u>${minor?' (thiếu hoặc thừa a/an/the: trừ một nửa điểm)':''}${part?' (đúng thông tin nhưng chưa viết thành câu đầy đủ: một nửa điểm)':''}`,nice?`Em được điểm. Nên ghi: <u>${esc(q.nice||q.a)}</u>`:'');
+  finish(ok?ptsOf(q):(minor||part)?ptsOf(q)/2:0,`Đáp án: <u>${esc(q.a)}</u>${minor?' (thiếu hoặc thừa a/an/the: trừ một nửa điểm)':''}${part?(/underlined/i.test(q.p||'')?' (đúng từ để hỏi và đúng động từ, nhưng thiếu/thừa the, số ít–số nhiều của danh từ hoặc sai chính tả nhẹ ở phần còn lại: một nửa điểm)':' (đúng thông tin nhưng chưa viết thành câu đầy đủ: một nửa điểm)'):''}`,nice?`Em được điểm. Nên ghi: <u>${esc(q.nice||q.a)}</u>`:'');
 }
 function checkCloze(){
   if(locked)return;
@@ -1154,7 +1189,9 @@ function FM(t){
   // "to" là giới từ (to + V-ing, V-ing to V-ing): chữ "to" màu đỏ, V-ing là ô tô sáng
   r=r.replace(/(?<![\p{L}’'])to \+ (?=V-ing)/gu,"\u000eto\u000f + ");
   r=r.replace(/V-ing to (?=V-ing)/g,"V-ing \u000eto\u000f ");
-  r=r.replace(/((?:to \+ (?:be )?)?(?:to V|V-ing|V-s\/es|V3\/ed|V-ed|V2\/ed|V2|V3|(?<![\p{L}’'])V(?![\p{L}’'\-])))/gu,"\u0003$1\u0004");
+  // chữ V trần (nguyên thể) chỉ tô khi đứng sau động từ khuyết thiếu (can/should/must + V…); các công thức khác (what + S + V, S + V, Did + S + V…) để chữ thường
+  const MODAL=/(?:^|[^\p{L}’'])(?:can|could|will|would|shall|should|may|might|must|can’t|cannot|couldn’t|won’t|wouldn’t|shouldn’t|mustn’t|needn’t|can not|will not|should not|must not|động từ khuyết thiếu|modal verbs?)(?: not)?(?: \+)? $/iu;
+  r=r.replace(/((?:to \+ (?:be )?)?(?:to V|V-ing|V-s\/es|V3\/ed|V-ed|V2\/ed|V2|V3|(?<![\p{L}’'])V(?![\p{L}’'\-])))/gu,(m,a,off,str)=>(m==='V'&&!MODAL.test(str.slice(0,off).replace(/[\u0001-\u0006\u000b\u000e\u000f]/g,'')))?m:"\u0003"+m+"\u0004");
   // động từ khuyết thiếu kiểu have to / need to / used to / ought to: không in đậm, tô liền "to V" và ghi chú nguyên thể (một lần mỗi dòng)
   let ngt=0;
   r=r.replace(/(?<![\p{L}’'])\u0001?((?:(?:don’t|doesn’t|didn’t) )?(?:have|has|had|need|needs|use|used|ought))\u0002? \u0003(to (?:\+ )?V)\u0004/gu,(m,a,b)=>"\u0003"+a+" "+b+"\u0004"+(ngt++?"":"\u000b"));
@@ -1537,7 +1574,7 @@ function reEval(q,mine){
       const v=norm(mine),al=(q.al||[q.a]);if(al.some(a=>norm(a)===v))return 1;
       const noart=t=>norm(t).split(' ').filter(w=>w!=='the'&&w!=='a'&&w!=='an').join(' ');
       if(q.t==='write'&&(q.minor||/complete sentence/i.test(q.p||''))&&al.some(a=>noart(a)===noart(v)))return .5;
-      if((q.half||[]).some(a=>norm(a)===v))return .5;return 0}
+      if((q.half||[]).some(a=>norm(a)===v)||qpartHalf(q,v,al))return .5;return 0}
   }catch(e){}
   return null;
 }
