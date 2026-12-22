@@ -432,7 +432,7 @@ const GAMES={
      {q:"Was she in a T-shirt yesterday?<br>What was she in?",tall:true,hint:"",hintHTML:'<div style="display:flex;justify-content:center;gap:48px;text-align:left"><div>Yes, ______.</div><div style="width:4px;border-radius:2px;background:#1f3a5f"></div><div>No, ______.<br>She was ______.</div></div>',ans:"No, she wasn't. She was in a sweater and a scarf.",note:"✓ nói đủ 2 câu đúng (She was in a sweater / a scarf). ½ nếu chỉ nói No, she wasn't.",pic:()=>parkPic('snowing','yesterday')},
      {q:"Where were they yesterday?<br>What was the weather like?",tall:true,hint:"",hints:["→ They were ________.","→ It was ________."],ans:"They were at the beach. It was windy.",note:"✓ nói đủ 2 câu đúng. ½ nếu 1 câu. Chấp nhận: On the beach.",pic:()=>kidsPic()},
      {q:"Where were you last weekend?<br>What was the weather like?",tall:true,hint:"",hints:["→ I was ________.","→ It was ________."],ans:"Học sinh tự nói (VD: I was at home. It was sunny.)",note:"✓ dùng I was + nơi chốn và It was + thời tiết. ½ nếu 1 câu.",pic:()=>calendarPic(),free:true},
-     {q:"Choose a picture.<br>Pretend you were there yesterday. Tell me about it!",tall:true,hint:"→ I was ________.",ans:"Học sinh tự nói 3 câu (VD: I was at the beach. It was windy. I was happy.)",note:"✓ nói đủ 3 câu: I was + nơi chốn; It was + thời tiết; I was + cảm xúc (happy / sad…). ½ nếu 1–2 câu.",pic:()=>row([scene('beach','sunny',null,'beach'),scene('mountains','snowing',null,'mountains'),scene('city','raining',null,'city'),scene('country','windy',null,'country')],true),free:true}
+     {q:"Choose a picture.<br>Pretend you were there yesterday. Tell me about it!",tall:true,hint:"",hintHTML:'<div style="display:inline-block;text-align:left">1. Where were you?<br>2. What was the weather like?<br>3. Were you happy?</div>',ans:"Học sinh tự nói 3 câu (VD: I was at the beach. It was sunny. I was happy.)",note:"✓ nói đủ 3 câu: I was + nơi chốn; It was + thời tiết; I was + cảm xúc (happy / sad…) hoặc Yes, I was. / No, I wasn't. ½ nếu 1–2 câu.",pic:()=>row([scene('beach','sunny',null,'beach'),scene('mountains','snowing',null,'mountains'),scene('city','raining',null,'city'),scene('country','windy',null,'country')],true),free:true}
     ]}
   ]}
 };
@@ -661,8 +661,8 @@ function isDirty(){try{return DB.records.length>0&&JSON.stringify(DB.records)!==
 function flashSave(){const b=$('#savebtn');if(b){b.classList.add('warnflash');setTimeout(()=>b.classList.remove('warnflash'),2500);}}
 function tableHTML(){
   if(!DB.records.length)return '<div style="text-align:center;font-size:20px;font-weight:700;color:#6b7f95;margin-top:10px">Chưa có học sinh nào được lưu.</div>';
-  const th=['Tên','Lớp','Số câu đúng','Tổng số câu','Điểm câu đúng /8','To, rõ /0,5','Trôi chảy /0,5','Phát âm /0,5','Ngữ pháp /0,5','Tổng /10','Nhận xét'];
-  return '<table class="rs-tbl"><thead><tr>'+th.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+DB.records.map(r=>'<tr><td class="l">'+esc(r.name)+'</td><td>'+esc(r.cls||'')+'</td><td>'+f1(r.cc)+'</td><td>'+(r.tq||10)+'</td><td>'+f1(r.pts)+'</td>'+r.crit.map(c=>'<td>'+(c?'0,5':'0')+'</td>').join('')+'<td><b>'+f1(r.total)+'</b></td><td class="l">'+esc(r.comment||'')+'</td></tr>').join('')+'</tbody></table>';
+  const th=['Tên','Số câu đúng','Tổng số câu','Điểm câu đúng /8','To, rõ /0,5','Trôi chảy /0,5','Phát âm /0,5','Ngữ pháp /0,5','Tổng /10','Nhận xét'];
+  return '<table class="rs-tbl"><thead><tr>'+th.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+DB.records.map(r=>'<tr><td class="l">'+esc(r.name)+'</td><td>'+f1(r.cc)+'</td><td>'+(r.tq||10)+'</td><td>'+f1(r.pts)+'</td>'+r.crit.map(c=>'<td>'+(c?'0,5':'0')+'</td>').join('')+'<td><b>'+f1(r.total)+'</b></td><td class="l">'+esc(r.comment||'')+'</td></tr>').join('')+'</tbody></table>';
 }
 function renderResult(el){
   el.className='rs';
@@ -726,9 +726,9 @@ function hasWork(){return !!(S.name.trim()||correctCount()>0||critSum()>0||S.pts
 function downloadCSV(){
   if(!S.saved&&hasWork()){toast('Chưa lưu điểm học sinh vừa thi. Bấm "Lưu điểm" trước khi tải file.');flashSave();return;}
   if(!DB.records.length){toast('Chưa có học sinh nào được lưu.');return;}
-  const head=['Tên','Lớp','Số câu đúng','Tổng số câu','Điểm câu đúng /8','To, rõ /0,5','Trôi chảy /0,5','Phát âm /0,5','Ngữ pháp /0,5','Tổng /10','Nhận xét'];
+  const head=['Tên','Số câu đúng','Tổng số câu','Điểm câu đúng /8','To, rõ /0,5','Trôi chảy /0,5','Phát âm /0,5','Ngữ pháp /0,5','Tổng /10','Nhận xét'];
   const n=x=>String(x).replace('.',',');
-  const rows=DB.records.map(r=>[r.name,r.cls||'',n(r.cc),r.tq||10,n(r.pts),...r.crit.map(c=>c?'0,5':'0'),n(r.total),r.comment||'']);
+  const rows=DB.records.map(r=>[r.name,n(r.cc),r.tq||10,n(r.pts),...r.crit.map(c=>c?'0,5':'0'),n(r.total),r.comment||'']);
   const csv='﻿'+[head,...rows].map(r=>r.map(csvEscape).join(',')).join('\r\n');
   const fname='Bảng điểm speaking test KB3_Unit 7-8.csv';
   const finish=()=>{try{localStorage.setItem('kb3_dl',JSON.stringify(DB.records));}catch(e){}render();};
