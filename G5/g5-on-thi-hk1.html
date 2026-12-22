@@ -370,7 +370,7 @@ function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function ou(s){return esc(s).replace(/\[(.+?)\]|(?<!_)__([^_\s](?:[^_]*[^_\s])?)__(?!_)/g,(m,a,b)=>'<u class="pu">'+(a||b)+'</u>')}
 function plain(s){return String(s).replace(/[\[\]]/g,'').replace(/(?<!_)__([^_\s](?:[^_]*[^_\s])?)__(?!_)/g,'$1')}
-function norm(s){return String(s).toLowerCase().replace(/[’‘`´]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim()}
+function norm(s){return String(s).toLowerCase().replace(/[’‘`´]/g,"'").replace(/\bcan't\b/g,'can not').replace(/\bcannot\b/g,'can not').replace(/\bwon't\b/g,'will not').replace(/\bshan't\b/g,'shall not').replace(/n't\b/g,' not').replace(/\bi'm\b/g,'i am').replace(/\b(you|we|they)'re\b/g,'$1 are').replace(/\b(he|she|it|that|there|what|where|who|here)'s\b/g,'$1 is').replace(/\b(i|you|we|they|he|she|it)'ll\b/g,'$1 will').replace(/\b(i|you|we|they)'ve\b/g,'$1 have').replace(/\blet's\b/g,'let us').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim()}
 function maxPts(q){return ptsOf(q)}
 function stats(){$('#score').textContent=score;$('#streak').textContent=streak}
 
@@ -722,7 +722,7 @@ function checkAssign(){
 function drawOrder(){
   const q=QUESTIONS[i];
   const used={};q._cur.forEach(w=>used[w]=(used[w]||0)+1);
-  $('#slot').innerHTML=q._cur.map((w,k)=>`<button class="chip" data-k="${k}">${esc(w)}</button>`).join('')||'<span style="color:#9db8d6">Bấm vào các từ để ghép câu…</span>';
+  const capAll=q._cur.length>0&&q._cur.length===q._pool.length;$('#slot').innerHTML=q._cur.map((w,k)=>`<button class="chip" data-k="${k}">${esc(k===0&&capAll?w.charAt(0).toUpperCase()+w.slice(1):w)}</button>`).join('')||'<span style="color:#9db8d6">Bấm vào các từ để ghép câu…</span>';
   const cnt={};
   $('#chips').innerHTML=q._pool.map(w=>{cnt[w]=(cnt[w]||0)+1;const dis=cnt[w]<=(used[w]||0);return `<button class="chip" data-w="${esc(w)}" ${dis?'disabled':''}>${esc(w)}</button>`}).join('');
   $('#slot').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(locked)return;q._cur.splice(+b.dataset.k,1);drawOrder()});
@@ -875,7 +875,7 @@ function checkCloze(){
 function checkOrder(){
   if(locked)return;
   const q=QUESTIONS[i];
-  ans[i]=q._cur.join(' ');
+  ans[i]=q._cur.map((w,k)=>k===0?w.charAt(0).toUpperCase()+w.slice(1):w).join(' ');
   const mine=norm(q._cur.join(' ')),ok=q._cur.length>0&&[q.a].concat(q.al||[]).some(x=>norm(x)===mine);
   $('#chk').disabled=true;
   document.querySelectorAll('.chip').forEach(b=>b.disabled=true);
