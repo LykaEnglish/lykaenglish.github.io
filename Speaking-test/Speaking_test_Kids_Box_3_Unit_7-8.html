@@ -43,6 +43,8 @@ button{font-family:inherit;cursor:pointer;border:none}
 #qtext{font-weight:900;font-size:46px;line-height:1.15;color:#1f3a5f}
 #qtext.num{display:inline-block;text-align:left;line-height:1.4}
 #qtext.num b{color:#e2701d;display:inline-block;width:54px}
+#qtext.pair{display:inline-grid;grid-template-columns:auto auto;column-gap:36px;row-gap:22px;align-items:baseline;text-align:left;white-space:nowrap}
+#qtext.pair .ph{font-weight:800;font-size:32px;color:#e2701d}
 #qbadge{position:absolute;left:30px;top:14px;width:206px;text-align:center;font-weight:900;font-size:27px;color:#fff;background:#e2552d;border-radius:18px;padding:12px 6px;box-shadow:0 5px 0 #a83a1b;transform:rotate(-4deg)}
 #hint{margin-top:10px;font-weight:800;font-size:31px;line-height:1.3;color:#e2701d}
 #speak{position:absolute;right:46px;top:310px;width:58px;height:58px;border-radius:50%;background:#fff;border:3px solid #1f3a5f;font-size:28px}
@@ -426,10 +428,10 @@ const GAMES={
     ]},
    {id:'B',stars:2,name:'Yesterday Detective',thumb:()=>parkPic('snowing','yesterday'),
     qs:[
-     {q:"What was the weather like yesterday?<br>What's the weather like today?",tall:true,hint:"→ It was ________. It's ________.",ans:"It was snowy. It's sunny.",note:"✓ nói đủ 2 câu đúng. ½ nếu 1 câu. Chấp nhận: It was cold / snowy; It's hot / sunny.",pic:()=>row([parkPic('snowing','yesterday'),parkPic('sunny','today')])},
+     {q:"What was the weather like yesterday?<br>What's the weather like today?",tall:true,hint:"",hints:["→ It was ________.","→ It's ________."],ans:"It was snowy. It's sunny.",note:"✓ nói đủ 2 câu đúng. ½ nếu 1 câu. Chấp nhận: It was cold / snowy; It's hot / sunny.",pic:()=>row([parkPic('snowing','yesterday'),parkPic('sunny','today')])},
      {q:"Was she in a T-shirt yesterday?<br>What was she in?",tall:true,hint:"",hintHTML:'<div style="display:flex;justify-content:center;gap:48px;text-align:left"><div>Yes, ______.</div><div style="width:4px;border-radius:2px;background:#1f3a5f"></div><div>No, ______.<br>She was ______.</div></div>',ans:"No, she wasn't. She was in a sweater and a scarf.",note:"✓ nói đủ 2 câu đúng (She was in a sweater / a scarf). ½ nếu chỉ nói No, she wasn't.",pic:()=>parkPic('snowing','yesterday')},
-     {q:"Where were they yesterday?<br>What was the weather like?",tall:true,hint:"→ They were ________.",ans:"They were at the beach. It was windy.",note:"✓ nói đủ 2 câu đúng. ½ nếu 1 câu. Chấp nhận: On the beach.",pic:()=>kidsPic()},
-     {q:"Where were you last weekend?<br>What was the weather like?",tall:true,hint:"→ I was ________.",ans:"Học sinh tự nói (VD: I was at home. It was sunny.)",note:"✓ dùng I was + nơi chốn và It was + thời tiết. ½ nếu 1 câu.",pic:()=>calendarPic(),free:true},
+     {q:"Where were they yesterday?<br>What was the weather like?",tall:true,hint:"",hints:["→ They were ________.","→ It was ________."],ans:"They were at the beach. It was windy.",note:"✓ nói đủ 2 câu đúng. ½ nếu 1 câu. Chấp nhận: On the beach.",pic:()=>kidsPic()},
+     {q:"Where were you last weekend?<br>What was the weather like?",tall:true,hint:"",hints:["→ I was ________.","→ It was ________."],ans:"Học sinh tự nói (VD: I was at home. It was sunny.)",note:"✓ dùng I was + nơi chốn và It was + thời tiết. ½ nếu 1 câu.",pic:()=>calendarPic(),free:true},
      {q:"Choose a picture.<br>Pretend you were there yesterday. Tell me about it!",tall:true,hint:"→ I was ________.",ans:"Học sinh tự nói 3 câu (VD: I was at the beach. It was windy. I was happy.)",note:"✓ nói đủ 3 câu: I was + nơi chốn; It was + thời tiết; I was + cảm xúc (happy / sad…). ½ nếu 1–2 câu.",pic:()=>row([scene('beach','sunny',null,'beach'),scene('mountains','snowing',null,'mountains'),scene('city','raining',null,'city'),scene('country','windy',null,'country')],true),free:true}
     ]}
   ]}
@@ -625,17 +627,18 @@ function renderScreen(){
     const q=curQuestion();
     const pic=q.pic();
     const cls=/^<div/.test(pic)||/viewBox="0 0 900/.test(pic)?' wide':(/viewBox="0 0 640 400"/.test(pic)?' sq':'');
-    el.innerHTML='<div class="picwrap'+cls+'">'+pic+'</div><div id="qbox"><div id="qtext"'+(q.num?' class="num"':'')+'>'+qHTML(q)+'</div><div id="hint">'+(q.hintHTML||q.hint.replace(/\.\s+(?=\S)/g,'.<br>'))+'</div></div><button id="speak" data-act="speak">🔊</button>'+(q.badge?'<div id="qbadge">⚡ '+q.badge+'</div>':'');
+    el.innerHTML='<div class="picwrap'+cls+'">'+pic+'</div><div id="qbox"><div id="qtext"'+(q.num?' class="num"':q.hints?' class="pair"':'')+'>'+qHTML(q)+'</div><div id="hint">'+(q.hintHTML||q.hint.replace(/\.\s+(?=\S)/g,'.<br>'))+'</div></div><button id="speak" data-act="speak">🔊</button>'+(q.badge?'<div id="qbadge">⚡ '+q.badge+'</div>':'');
     if(q.tall){
       el.querySelector('.picwrap').style.height='310px';el.querySelector('.picwrap').style.background='#fff6dc';
       $('#qbox').style.top='330px';$('#qtext').style.fontSize='40px';$('#hint').style.fontSize='28px';
       $('#speak').style.top='250px';
     }
+    if(q.hints){$('#qbox').style.padding='0 40px';$('#qbox').style.top='348px';}
     fitQ(!!q.tall);
   }
   else if(sc==='result'){renderResult(el);}
 }
-function qHTML(q){return q.num?q.q.split('<br>').map((t,i)=>'<div><b>'+(i+1)+'.</b> '+t+'</div>').join(''):q.q;}
+function qHTML(q){if(q.hints)return q.q.split('<br>').map((t,i)=>'<span>'+t+'</span><span class="ph">'+q.hints[i]+'</span>').join('');return q.num?q.q.split('<br>').map((t,i)=>'<div><b>'+(i+1)+'.</b> '+t+'</div>').join(''):q.q;}
 function qSay(q){return (q.badge?q.badge+' ':'')+q.q;}
 function fitQ(tall){
   // keep question and hint inside the free area; shrink the text if a font is wider than expected
