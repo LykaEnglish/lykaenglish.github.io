@@ -647,7 +647,7 @@ function show(){
   if(q.t==='write'){const inp=$('#ans');inp.focus();$('#chk').onclick=checkWrite;inp.onkeydown=e=>{if(e.key==='Enter')checkWrite()}}
   if(q.t==='write'&&q.dict){const b=$('#sayq');b.onclick=()=>{say(q.dict);b.classList.add('on');setTimeout(()=>b.classList.remove('on'),1200)};setTimeout(()=>say(q.dict),300)}
   if(q.t==='cloze'){const ins=[...main.querySelectorAll('.ci')];if(ins[0])ins[0].focus();ins.forEach((x,k)=>x.onkeydown=e=>{if(e.key==='Enter'){if(k<ins.length-1)ins[k+1].focus();else checkCloze()}});$('#chk').onclick=checkCloze}
-  if(q.t==='order'){q._pool=shuffle(q.w);drawOrder();$('#chk').onclick=checkOrder}
+  if(q.t==='order'){q._pool=shuffle(q.w);{let _t=0;while(_t++<30&&q.w.length>2&&q._pool.every((x,i)=>x===q.w[i]))q._pool=shuffle(q.w)}drawOrder();$('#chk').onclick=checkOrder}
   if(q.t==='assign'){if(q.cols){drawCols();$('#chk').onclick=checkCols}else{drawAssign();$('#chk').onclick=checkAssign}}
 }
 /* ---------- câu viết ra vở: không chấm điểm, hiện đáp án gợi ý ngay ---------- */
