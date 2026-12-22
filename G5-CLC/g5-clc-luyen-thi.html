@@ -615,7 +615,7 @@ function show(){
   const rd=q.t==='write'&&!!q.ctx&&!q.ctxid&&!q.say&&!q.dict;
   const RD=isRD(q);
   h+=picHTML(q)+(RD?`<div class="rd2"><div class="rdl" style="--rf:${rdSize(q)}px">${ctxHTML(q)}</div><div class="rdr">`+(rd?`<div class="prompt rdp">${esc(q.p)}</div>`:''):(rd?`<div class="prompt rdp">${esc(q.p)}</div>`:'')+ctxHTML(q));
-  const pr=esc(q.p).replace('____','<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>');
+  const pr=esc(q.p).replace(/_{4,}/,'<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>');
   // câu "Choose the sentence that has the same meaning as: …" / "…made from the given cues: …": đề bài chung hiện nhỏ, câu được hỏi xuống dòng riêng
   const sp=q.t==='mc'&&!q.ctxid&&!q.ctx?/^(Choose (?:the|a) (?:correct )?sentence[^:]{0,60}:)\s*([\s\S]+)$/.exec(q.p||''):null;
   h+=(rd?'':sp?`<div class="prompt rdp">${esc(sp[1])}</div><div class="prompt">${esc(sp[2])}</div>`:`<div class="prompt">${pr}</div>`)+listenHTML(q);
@@ -636,8 +636,8 @@ function show(){
   } else if(q.t==='write'){
     q._gap=!q.ctxid&&!q.say&&!q.dict&&!q.lead&&!!q.src&&q.src.includes('____');   // điền vào chỗ trống: ô nhập nằm ngay tại chỗ trống trong câu
     if(q.dict)h+=`<div class="src srcsay"><button class="spk lg" id="sayq" aria-label="Nghe">${SPK_SVG}</button><span>${esc(q.src)}</span>${q.ipa?`<span class="vp">${esc(q.ipa)}</span>`:''}</div><div class="pat">${q.a.split('').map(c=>c===' '?'&nbsp;&nbsp;':'_').join(' ')}</div>`;
-    if(q._gap)h+=`<div class="src">${ou(q.src).replace('____','<input id="ans" class="ginp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer">')}</div>`;
-    else if(!q.ctxid&&!q.say&&!q.dict)h+=`<div class="src">${ou(q.src).replace('____','<span class="blank">&nbsp;</span>')}</div>`;
+    if(q._gap)h+=`<div class="src">${ou(q.src).replace(/_{4,}/,'<input id="ans" class="ginp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer">')}</div>`;
+    else if(!q.ctxid&&!q.say&&!q.dict)h+=`<div class="src">${ou(q.src).replace(/_{4,}/,'<span class="blank">&nbsp;</span>')}</div>`;
     if(q.hint&&!q.lead)h+=`<div class="hint"><i>${esc(q.hint)}</i></div>`;
     if(q._gap)h+=`<div class="row"><button class="btn" id="chk">Check ✔</button></div>`;
     else h+=q.lead?`<div class="typebox leadbox"><span class="lead">→ <b>${esc(q.lead)}</b></span><input id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer"><button class="btn" id="chk">Check ✔</button></div>`
@@ -690,7 +690,7 @@ function drawAssign(){
     const v=q._v[k],pic=r.emo?`<span class="emo">${r.emo}</span>`:'';
     let t=r.s?esc(r.s):'';
     const val=v!=null?`<span class="av">${esc(v)}</span>`:'<span class="av empty">?</span>';
-    if(t.includes('____'))t=t.replace('____',v!=null?`<span class="ablank on">${esc(v)}</span>`:'<span class="ablank">&nbsp;&nbsp;&nbsp;&nbsp;</span>');
+    if(t.includes('____'))t=t.replace(/_{4,}/,v!=null?`<span class="ablank on">${esc(v)}</span>`:'<span class="ablank">&nbsp;&nbsp;&nbsp;&nbsp;</span>');
     return `<button class="arow${k===q._act?' asel':''}${v!=null?' set':''}" data-r="${k}"><span class="an">${r.n||k+1}</span>${pic}<span class="at">${t}</span>${r.s&&r.s.includes('____')?'':val}</button>`}).join('');
   $('#achips').innerHTML=q.chips.map((c,k)=>{
     const dis=q.uniq&&used.has(c.v);
@@ -978,7 +978,7 @@ function questionHTML(q){
   if(q.t==='para')return esc(q.p);
   if(q.t==='cloze')return esc(q.p)+'<br>'+esc(q.ctx).replace(/\{(\d+)\}/g,(m,n)=>`<b class="good">(${n}) ${esc(q.items[n-1].a)}</b>`);
   if(q.t==='assign'&&q.cols)return esc(q.p)+'<br>'+q.cats.map(c=>`<b>${esc(c)}</b>: <b class="good">${esc(q.rows.filter(r=>r.a===c).map(r=>r.s).join(', '))}</b>`).join('<br>');
-  if(q.t==='assign')return esc(q.p)+'<br>'+q.rows.map((r,k)=>`${r.n||k+1}. ${r.emo||''} ${esc((r.s||'').replace('____','___'))} → <b class="good">${esc(r.a)}</b>`).join('<br>');
+  if(q.t==='assign')return esc(q.p)+'<br>'+q.rows.map((r,k)=>`${r.n||k+1}. ${r.emo||''} ${esc((r.s||'').replace(/_{4,}/,'___'))} → <b class="good">${esc(r.a)}</b>`).join('<br>');
   if(q.t==='write'&&q.dict)return esc(q.src)+' → <b class="good">'+esc(q.a)+'</b>';
   if(q.t==='write'&&q.say&&!q.ctxid)return esc(q.p)+' → <b class="good">'+esc(q.a)+'</b>';
   if(q.say&&q.t==='mc')return esc(q.p)+' → <b class="good">'+esc(q.a)+'</b>';
@@ -989,7 +989,7 @@ function questionHTML(q){
     }).join('');
   }
   if(q.t==='order')return esc(q.w.join(' / '))+' → <b class="good">'+esc(q.a)+'</b>';
-  if(q.t==='write'&&!q.ctxid)return ou(q.src).replace('____',`<b class="good">${esc(q.a)}</b>`)+(q.src.includes('____')?'':` → <b class="good">${esc(q.a)}</b>`);
+  if(q.t==='write'&&!q.ctxid)return ou(q.src).replace(/_{4,}/,`<b class="good">${esc(q.a)}</b>`)+(q.src.includes('____')?'':` → <b class="good">${esc(q.a)}</b>`);
   if(q.ctxid){
     const grp=ALLQ().filter(x=>x.ctxid===q.ctxid);
     const parts=q.ctx.split(/(?<=[.!?”])\s+/);
@@ -1000,7 +1000,7 @@ function questionHTML(q){
     return `<span class="tag">Chỗ trống (${q.bl})</span> …${sent}`;
   }
   const pr=esc(q.p);
-  return pr.includes('____')?pr.replace('____',`<b class="good">${esc(plain(q.a))}</b>`):pr;
+  return pr.includes('____')?pr.replace(/_{4,}/,`<b class="good">${esc(plain(q.a))}</b>`):pr;
 }
 function actsHTML(list,sendOK){
   const n=list.length,f=MEM.first[FKEY];
@@ -1244,7 +1244,11 @@ function unitsHTML(list){
       return `<div class="prw"><div class="pbd">${E(hd)}</div><div class="prr">${q.map(r=>{const m=r.match(/^([^:]+): (.+)$/);return m?`<div class="prl"><span class="psp">${E(m[1])}</span><span class="pwd">${m[2].split(', ').map(w=>`<span class="pchip">${E(w)}</span>`).join('')}</span></div>`:`<div class="prl pdesc">${E(r)}</div>`}).join('')}</div></div>`}).join('')}${ex}</div>`;
     if(/^(Cấu tạo từ|Word form)/i.test(x.h))return `<div class="sblk ${c}">${head}<div class="wfs">${x.p.map(p=>`<div class="wf"><b>${HL(p,false)}</b></div>`).join('')}</div>${ex}</div>`;
     const col=/^Collocation/i.test(x.h);
-    return `<div class="sblk ${c}">${head}<ul class="tr${col?'':' gm'}">${(col?x.p.flatMap(p=>p.split('; ')):x.p).map(p=>col?`<li><b>${HL(p,true)}</b></li>`:`<li>${FM(p)}</li>`).join('')}</ul>${ex}</div>`};
+    // cách ghi: "từ/cụm tiếng Anh: nghĩa tiếng Việt" — tiếng Anh in đậm, nghĩa tiếng Việt không in đậm
+    const VIC=/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+    const envi=(p,f)=>{const m=p.match(/^([^()]+?) \(([^()]*)\)(.*)$/);if(!m||VIC.test(m[1].replace(/\+ .*$/,''))||!VIC.test(m[2]))return null;const rest=m[3].replace(/^:\s*/,'').trim();return `<b>${f(m[1])}</b>${/[.!?]$/.test(m[1])?' ':': '}${E(m[2])}${rest?` – ${HL(rest,false)}`:''}`};
+    const head2=x.h==='Cấu trúc trong đề'?'':head;   // bỏ dòng tiêu đề "Cấu trúc trong đề"
+    return `<div class="sblk ${c}">${head2}<ul class="tr${col?'':' gm'}">${(col?x.p.flatMap(p=>p.split('; ')):x.p).map(p=>col?`<li>${envi(p,t=>HL(t,true))||`<b>${HL(p,true)}</b>`}</li>`:`<li>${envi(p,FM)||FM(p)}</li>`).join('')}</ul>${ex}</div>`};
   return `<div class="elist">`+list.map(u=>{
     const kt=!!u.kt;   // bài Test tổng hợp: A = từ mới + 2 phần Collocation; B = Use of English – ngữ pháp trong đề (không có phát âm)
     const col=kt?u.s.filter(x=>/^Collocation/i.test(x.h)):[], gram=kt?u.s.filter(x=>!/^Collocation/i.test(x.h)):u.s;
