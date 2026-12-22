@@ -299,7 +299,7 @@ u{text-decoration-skip-ink:none}
 .mcols.kone{grid-template-rows:auto auto 1fr}.mcols.kone .mcol{display:contents}.mcols.kone .mgh{grid-row:1;margin:0}.mcols.kone .c0 .mgh,.mcols.kone .c0 .menu{grid-column:1}.mcols.kone .c1 .mgh,.mcols.kone .c1 .menu{grid-column:2}.mcols.kone .kbar{grid-row:2;grid-column:1/-1}.mcols.kone .menu{grid-row:3;margin:0;max-width:none}@media(max-width:760px){.mcols.kone{grid-template-rows:none}.mcols.kone .kbar{grid-row:auto;grid-column:1;order:0}.mcols.kone .c0 .mgh,.mcols.kone .c0 .menu,.mcols.kone .c1 .mgh,.mcols.kone .c1 .menu{grid-column:1;grid-row:auto}.mcols.kone .c0 .mgh,.mcols.kone .c1 .mgh{margin:0}.mcols.kone .c0 .mgh{order:1}.mcols.kone .c0 .menu{order:2}.mcols.kone .c1 .mgh{order:3}.mcols.kone .c1 .menu{order:4}}.wfs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}.wf{border:2px solid #c9b6ea;background:#f7f2fd;border-radius:12px;padding:6px 12px;font-size:18px;color:var(--ink);text-align:left}.sblk{border-width:2px;border-style:solid;box-shadow:0 2px 0 rgba(0,0,0,.04)}.sblk .sh2{font-size:19px;margin:-8px -10px 8px;padding:7px 12px;border-radius:10px 10px 0 0}
 .sblk.k0{border-color:#c9b6ea}.sblk.k0 .sh2{background:#efe6fb;color:#561f8a}.sblk.k1{border-color:#a9d4f5}.sblk.k1 .sh2{background:#e3f1fd;color:#0b4f8a}.sblk.k2{border-color:#a7dcbf}.sblk.k2 .sh2{background:#e1f6ea;color:#14633b}.sblk.k3{border-color:#f5c99a}.sblk.k3 .sh2{background:#fdeedc;color:#8a4a07}.sblk.k4{border-color:#f2b5c6}.sblk.k4 .sh2{background:#fde6ec;color:#8d1d3f}
 .tr.gm{list-style:none;margin:4px 0 6px;padding:0}.tr.gm li{position:relative;padding:3px 0 3px 22px;font-weight:500;line-height:1.45}.tr.gm li:before{content:"▸";position:absolute;left:4px;color:#7b2cbf;font-weight:900}
-.vb{color:#c1121f;font-weight:900}.pt{display:inline-block;background:#fff3c4;color:#7a4b00;border:1.5px solid #f0cf6b;border-radius:7px;padding:0 6px;font-weight:800;font-size:.95em;line-height:1.35}.lb{color:#0b4f8a;font-weight:800}
+.vb{color:#c1121f;font-weight:900}.pt{display:inline-block;white-space:nowrap;background:#fff3c4;color:#7a4b00;border:1.5px solid #f0cf6b;border-radius:7px;padding:0 6px;font-weight:800;font-size:.95em;line-height:1.35}.lb{color:#0b4f8a;font-weight:800}
 .tx{background:#f1fbf5;border:1.5px solid #b9e4c9;border-radius:10px}.tx>b{display:block;color:#14633b;margin-bottom:3px}.exx{position:relative;padding:3px 0 3px 20px;color:#173a28;font-weight:600}.exx:before{content:"💬";position:absolute;left:0;font-size:14px;top:5px}
 .prw{display:flex;gap:10px;align-items:flex-start;margin:6px 0}.pbd{flex:0 0 auto;min-width:64px;text-align:center;background:#7b2cbf;color:#fff;font-weight:900;font-size:22px;border-radius:12px;padding:8px 10px;line-height:1.2}
 .prr{flex:1 1 auto;min-width:0}.prl{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 6px;font-size:17px}.psp{font-weight:800;color:#0b4f8a;background:#e3f1fd;border-radius:8px;padding:1px 8px}.pwd{display:inline-flex;flex-wrap:wrap;gap:5px}.pchip{background:#fff;border:1.5px solid #d9c9f2;border-radius:999px;padding:0 10px;font-weight:700;color:#3a1763}.pdesc{color:#4a5568;font-style:italic}
@@ -1147,9 +1147,13 @@ try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 function FM(t){
   let r=String(t);
   const ITEM="(?:be )?[a-z][a-z’'\\-]*(?: [a-z’'\\-]+){0,3}";
+  r=r.replace(new RegExp("(^|[:;.(] |\\. )("+ITEM+"(?:(?:, | / |/| or | and )"+ITEM+")*) to \\+ (?=V)","g"),(m,a,b)=>a+b.split(/(, | \/ |\/| or | and )/).map((x,i)=>i%2?x:"\u0001"+x+"\u0002").join('')+" to + ");
   r=r.replace(new RegExp("(^|[:;.(] |\\. )("+ITEM+"(?:(?:, | / |/| or | and )"+ITEM+")*) \\+ (?=V-ing|to V)","g"),(m,a,b)=>a+b.split(/(, | \/ |\/| or | and )/).map((x,i)=>i%2?x:"\u0001"+x+"\u0002").join('')+" + ");
   r=r.replace(/^([^:+→=]{2,34}): /,"\u0005$1\u0006: ");
-  r=r.replace(/(to V|V-ing|V-s\/es|V3\/ed|V-ed|V2\/ed|V2|V3|(?<![\p{L}’'])V(?![\p{L}’'\-]))/gu,"\u0003$1\u0004");
+  r=r.replace(/((?:to \+ (?:be )?)?(?:V-ing to V-ing|to V|V-ing|V-s\/es|V3\/ed|V-ed|V2\/ed|V2|V3|(?<![\p{L}’'])V(?![\p{L}’'\-])))/gu,"\u0003$1\u0004");
+  // động từ đi với "to + V" (have to, used to, need to, advise sb to…) → tô liền cả động từ lẫn "to V" trong một ô
+  r=r.replace(/\u0001([^\u0002]*)\u0002 \u0003(to )/g,"\u0003\u0001$1\u0002 $2");
+  r=r.replace(/(?<![\p{L}’'])((?:didn’t |don’t |doesn’t )?(?:used|use|ought|have|has|had|need|needs))( )\u0003(to )/gu,"\u0003$1$2$3");
   return esc(r).replace(/\u0001/g,'<b class="vb">').replace(/\u0002/g,'</b>').replace(/\u0003/g,'<span class="pt">').replace(/\u0004/g,'</span>').replace(/\u0005/g,'<span class="lb">').replace(/\u0006/g,'</span>');
 }
 function blkIcon(h){
