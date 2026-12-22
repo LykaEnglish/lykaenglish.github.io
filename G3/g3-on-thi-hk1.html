@@ -235,6 +235,7 @@ a.btn{text-decoration:none;display:inline-block}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:3px 8px;margin:4px 0}.vw{display:flex;flex-direction:row;align-items:center;gap:6px;background:#fff;border:1.5px solid #e3d9f5;border-radius:8px;padding:2px 8px}.vt{display:block;min-width:0;line-height:1.3;font-size:16px}.vw .ve{font-weight:800;color:var(--navy)}.vw .vp{color:#2f5d8a;font-size:14.5px;margin-left:4px;display:inline-block;max-width:100%;overflow-wrap:anywhere}.vw .vv{margin-left:6px;display:inline-block}.vw .vv{color:#4a5a6a;font-size:15px}.vw.wd{grid-column:1/-1}.spk{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid #7bb8ec;background:#e8f4fe;color:#1b6fc2;cursor:pointer;display:grid;place-items:center;padding:0}.spk svg{width:15px;height:15px}.spk:hover{background:#d6ebfc}.spk:active,.spk.on{background:#1b6fc2;color:#fff;border-color:#1b6fc2}.sblk{margin:8px 0 12px;padding:8px 10px;background:#fff;border-radius:12px;border:2px solid #e3d9f5}.sh2{font-weight:800;color:#561f8a;margin-bottom:2px}mark.prep{background:none;color:#C1121F;font-weight:800}
 u{text-decoration-skip-ink:none}
 
+.wrap:has(.rd2){max-width:1260px}.rd2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:6px}.rd2 .rdl .ctx{font-size:var(--rf,25px);line-height:1.65;margin:0;padding:16px 20px;position:sticky;top:10px;max-height:calc(100vh - 24px);overflow:auto}.rd2 .rdr .prompt{margin-top:0;font-size:27px}.rd2 .rdr .opts{grid-template-columns:1fr 1fr}@media(max-width:900px){.wrap:has(.rd2){max-width:980px}.rd2{grid-template-columns:1fr}.rd2 .rdl .ctx{font-size:calc(var(--rf,25px) - 3px);position:static;max-height:none}.rd2 .rdr .prompt{font-size:23px}}
 .ctx{white-space:pre-line}
 .btn.listen{margin-bottom:16px;display:inline-flex;align-items:center;gap:12px;font-size:24px;padding:14px 26px;background:#2a9d8f}
 .btn.listen.on{background:#0f4c81}
@@ -592,6 +593,9 @@ function ctxHTML(q){
   });
   return `<div class="ctx">${h}</div>`;
 }
+// bài đọc hiểu (đoạn văn + câu hỏi): đoạn văn chữ to bên trái, câu hỏi và đáp án bên phải, cùng một màn hình (không áp dụng cho lớp 3)
+function rdSize(q){const n=q.ctx.length;return n<=450?25:n<=700?22:n<=1000?19:17}
+function isRD(q){return !!q.ctx&&!q.ctxid&&(q.t==='mc'||q.t==='write')&&!q.say&&!q.dict&&q.ctx.length>=120&&!/^g3/.test(NBSET||CUR)}
 function segsHTML(q,mark){
   return q.segs.map(s=>{
     if(typeof s==='string')return esc(s);
@@ -609,8 +613,9 @@ function show(){
   let h=`<div class="qno"><span class="part ${redo?'redo':''}">${redo?'Làm lại câu sai':partLabel(q)}</span>${redo?`Câu ${q._n} (gốc) · ${i+1} / ${QUESTIONS.length}`:(QUESTIONS[i].tk?`Bài ${QUESTIONS[i].tn}${QUESTIONS[i].tm>1?` · câu ${QUESTIONS[i].ti} / ${QUESTIONS[i].tm}`:''}`:`Question ${i+1} / ${QUESTIONS.length}`)} · ${maxPts(q)} điểm</div>`;
   // bài đọc hiểu trả lời câu hỏi (write có đoạn văn): đề bài chung hiện nhỏ, đứng trước đoạn văn
   const rd=q.t==='write'&&!!q.ctx&&!q.ctxid&&!q.say&&!q.dict;
-  h+=picHTML(q)+(rd?`<div class="prompt rdp">${esc(q.p)}</div>`:'')+ctxHTML(q);
-  const pr=esc(q.p).replace('____','<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>');
+  const RD=isRD(q);
+  h+=picHTML(q)+(RD?`<div class="rd2"><div class="rdl" style="--rf:${rdSize(q)}px">${ctxHTML(q)}</div><div class="rdr">`+(rd?`<div class="prompt rdp">${esc(q.p)}</div>`:''):(rd?`<div class="prompt rdp">${esc(q.p)}</div>`:'')+ctxHTML(q));
+  const pr=esc(q.p).replace(/_{4,}/,'<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>');
   // câu "Choose the sentence that has the same meaning as: …" / "…made from the given cues: …": đề bài chung hiện nhỏ, câu được hỏi xuống dòng riêng
   const sp=q.t==='mc'&&!q.ctxid&&!q.ctx?/^(Choose (?:the|a) (?:correct )?sentence[^:]{0,60}:)\s*([\s\S]+)$/.exec(q.p||''):null;
   h+=(rd?'':sp?`<div class="prompt rdp">${esc(sp[1])}</div><div class="prompt">${esc(sp[2])}</div>`:`<div class="prompt">${pr}</div>`)+listenHTML(q);
@@ -631,8 +636,8 @@ function show(){
   } else if(q.t==='write'){
     q._gap=!q.ctxid&&!q.say&&!q.dict&&!q.lead&&!!q.src&&q.src.includes('____');   // điền vào chỗ trống: ô nhập nằm ngay tại chỗ trống trong câu
     if(q.dict)h+=`<div class="src srcsay"><button class="spk lg" id="sayq" aria-label="Nghe">${SPK_SVG}</button><span>${esc(q.src)}</span>${q.ipa?`<span class="vp">${esc(q.ipa)}</span>`:''}</div><div class="pat">${q.a.split('').map(c=>c===' '?'&nbsp;&nbsp;':'_').join(' ')}</div>`;
-    if(q._gap)h+=`<div class="src">${ou(q.src).replace('____','<input id="ans" class="ginp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer">')}</div>`;
-    else if(!q.ctxid&&!q.say&&!q.dict)h+=`<div class="src">${ou(q.src).replace('____','<span class="blank">&nbsp;</span>')}</div>`;
+    if(q._gap)h+=`<div class="src">${ou(q.src).replace(/_{4,}/,'<input id="ans" class="ginp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer">')}</div>`;
+    else if(!q.ctxid&&!q.say&&!q.dict)h+=`<div class="src">${ou(q.src).replace(/_{4,}/,'<span class="blank">&nbsp;</span>')}</div>`;
     if(q.hint&&!q.lead)h+=`<div class="hint"><i>${esc(q.hint)}</i></div>`;
     if(q._gap)h+=`<div class="row"><button class="btn" id="chk">Check ✔</button></div>`;
     else h+=q.lead?`<div class="typebox leadbox"><span class="lead">→ <b>${esc(q.lead)}</b></span><input id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer"><button class="btn" id="chk">Check ✔</button></div>`
@@ -650,6 +655,7 @@ function show(){
         <div class="row"><button class="btn" id="chk">Check ✔</button></div>`;
   }
   h+=`<div class="fb" id="fb" role="status" aria-live="polite"></div><div class="row"><button class="btn hidden" id="next"></button></div>`;
+  if(RD)h+='</div></div>';
   main.innerHTML=h;
   stopSpeak();wireListen(q);
   if(q.t==='mc') main.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answerMC(+b.dataset.k));
@@ -684,7 +690,7 @@ function drawAssign(){
     const v=q._v[k],pic=r.emo?`<span class="emo">${r.emo}</span>`:'';
     let t=r.s?esc(r.s):'';
     const val=v!=null?`<span class="av">${esc(v)}</span>`:'<span class="av empty">?</span>';
-    if(t.includes('____'))t=t.replace('____',v!=null?`<span class="ablank on">${esc(v)}</span>`:'<span class="ablank">&nbsp;&nbsp;&nbsp;&nbsp;</span>');
+    if(t.includes('____'))t=t.replace(/_{4,}/,v!=null?`<span class="ablank on">${esc(v)}</span>`:'<span class="ablank">&nbsp;&nbsp;&nbsp;&nbsp;</span>');
     return `<button class="arow${k===q._act?' asel':''}${v!=null?' set':''}" data-r="${k}"><span class="an">${r.n||k+1}</span>${pic}<span class="at">${t}</span>${r.s&&r.s.includes('____')?'':val}</button>`}).join('');
   $('#achips').innerHTML=q.chips.map((c,k)=>{
     const dis=q.uniq&&used.has(c.v);
@@ -829,10 +835,12 @@ function showReview(){
   const kind=pp>=mx?'ok':pp>0?'half':'no';
   const verb=(q.t==='write'||q.t==='order'||q.t==='para'||q.t==='cloze')?'viết':(q.t==='fix'||q.t==='assign')?'':'chọn';
   let h=`<div class="qno"><span class="part ${redo?'redo':''}">${redo?'Làm lại câu sai':partLabel(q)}</span>${redo?`Câu ${q._n} (gốc) · ${i+1} / ${QUESTIONS.length}`:(QUESTIONS[i].tk?`Bài ${QUESTIONS[i].tn}${QUESTIONS[i].tm>1?` · câu ${QUESTIONS[i].ti} / ${QUESTIONS[i].tm}`:''}`:`Question ${i+1} / ${QUESTIONS.length}`)} · ${mx} điểm · <b>đã làm</b></div>`;
+  if(isRD(q))h+=`<div class="rd2"><div class="rdl" style="--rf:${rdSize(q)}px">${ctxHTML(q)}</div><div class="rdr">`;
   h+=`<div class="eq" style="margin:12px 0">${questionHTML(q)}</div>
     <div class="fb show ${kind}">${pp>=mx?'Em đã làm đúng câu này ✔':'Em đã làm câu này'} (${pp} / ${mx} điểm)
       <small>Em ${verb?verb+': ':''}${esc(ans[i]||'(bỏ trống)')}</small>${q.t==='para'?'':`<small>Đáp án: ${esc(rightText(q))}</small>`}<small>💡 ${esc(q.e)}</small>${scriptLine(q)}</div>
     <div class="row"><button class="btn" id="next"></button></div>`;
+  if(isRD(q))h+='</div></div>';
   main.innerHTML=h;
   const nx=$('#next');nx.textContent=nextTarget()<0?'Xem kết quả 🏆':'Câu tiếp theo ▶';nx.onclick=next;
 }
@@ -949,9 +957,10 @@ function checkOrder(){
   const q=QUESTIONS[i];
   ans[i]=q._cur.map((w,k)=>k===0?w.charAt(0).toUpperCase()+w.slice(1):w).join(' ');
   const mine=norm(q._cur.join(' ')),ok=q._cur.length>0&&[q.a].concat(q.al||[]).some(x=>norm(x)===mine);
+  const part=!ok&&q._cur.length>0&&(q.half||[]).some(x=>norm(x)===mine);   // đảo vị trí hai động từ: nửa điểm
   $('#chk').disabled=true;
   document.querySelectorAll('.chip').forEach(b=>b.disabled=true);
-  finish(ok?ptsOf(q):0,`Correct: <u>${esc(plain(q.a))}</u>`);
+  finish(ok?ptsOf(q):part?ptsOf(q)/2:0,`Correct: <u>${esc(plain(q.a))}</u>${part?' (đảo vị trí hai động từ: được một nửa điểm)':''}`);
 }
 function next(){const k=nextTarget();if(k<0)return end();i=k;show();window.scrollTo(0,0)}
 
@@ -969,7 +978,7 @@ function questionHTML(q){
   if(q.t==='para')return esc(q.p);
   if(q.t==='cloze')return esc(q.p)+'<br>'+esc(q.ctx).replace(/\{(\d+)\}/g,(m,n)=>`<b class="good">(${n}) ${esc(q.items[n-1].a)}</b>`);
   if(q.t==='assign'&&q.cols)return esc(q.p)+'<br>'+q.cats.map(c=>`<b>${esc(c)}</b>: <b class="good">${esc(q.rows.filter(r=>r.a===c).map(r=>r.s).join(', '))}</b>`).join('<br>');
-  if(q.t==='assign')return esc(q.p)+'<br>'+q.rows.map((r,k)=>`${r.n||k+1}. ${r.emo||''} ${esc((r.s||'').replace('____','___'))} → <b class="good">${esc(r.a)}</b>`).join('<br>');
+  if(q.t==='assign')return esc(q.p)+'<br>'+q.rows.map((r,k)=>`${r.n||k+1}. ${r.emo||''} ${esc((r.s||'').replace(/_{4,}/,'___'))} → <b class="good">${esc(r.a)}</b>`).join('<br>');
   if(q.t==='write'&&q.dict)return esc(q.src)+' → <b class="good">'+esc(q.a)+'</b>';
   if(q.t==='write'&&q.say&&!q.ctxid)return esc(q.p)+' → <b class="good">'+esc(q.a)+'</b>';
   if(q.say&&q.t==='mc')return esc(q.p)+' → <b class="good">'+esc(q.a)+'</b>';
@@ -980,7 +989,7 @@ function questionHTML(q){
     }).join('');
   }
   if(q.t==='order')return esc(q.w.join(' / '))+' → <b class="good">'+esc(q.a)+'</b>';
-  if(q.t==='write'&&!q.ctxid)return ou(q.src).replace('____',`<b class="good">${esc(q.a)}</b>`)+(q.src.includes('____')?'':` → <b class="good">${esc(q.a)}</b>`);
+  if(q.t==='write'&&!q.ctxid)return ou(q.src).replace(/_{4,}/,`<b class="good">${esc(q.a)}</b>`)+(q.src.includes('____')?'':` → <b class="good">${esc(q.a)}</b>`);
   if(q.ctxid){
     const grp=ALLQ().filter(x=>x.ctxid===q.ctxid);
     const parts=q.ctx.split(/(?<=[.!?”])\s+/);
@@ -991,7 +1000,7 @@ function questionHTML(q){
     return `<span class="tag">Chỗ trống (${q.bl})</span> …${sent}`;
   }
   const pr=esc(q.p);
-  return pr.includes('____')?pr.replace('____',`<b class="good">${esc(plain(q.a))}</b>`):pr;
+  return pr.includes('____')?pr.replace(/_{4,}/,`<b class="good">${esc(plain(q.a))}</b>`):pr;
 }
 function actsHTML(list,sendOK){
   const n=list.length,f=MEM.first[FKEY];
@@ -1235,7 +1244,11 @@ function unitsHTML(list){
       return `<div class="prw"><div class="pbd">${E(hd)}</div><div class="prr">${q.map(r=>{const m=r.match(/^([^:]+): (.+)$/);return m?`<div class="prl"><span class="psp">${E(m[1])}</span><span class="pwd">${m[2].split(', ').map(w=>`<span class="pchip">${E(w)}</span>`).join('')}</span></div>`:`<div class="prl pdesc">${E(r)}</div>`}).join('')}</div></div>`}).join('')}${ex}</div>`;
     if(/^(Cấu tạo từ|Word form)/i.test(x.h))return `<div class="sblk ${c}">${head}<div class="wfs">${x.p.map(p=>`<div class="wf"><b>${HL(p,false)}</b></div>`).join('')}</div>${ex}</div>`;
     const col=/^Collocation/i.test(x.h);
-    return `<div class="sblk ${c}">${head}<ul class="tr${col?'':' gm'}">${(col?x.p.flatMap(p=>p.split('; ')):x.p).map(p=>col?`<li><b>${HL(p,true)}</b></li>`:`<li>${FM(p)}</li>`).join('')}</ul>${ex}</div>`};
+    // cách ghi: "từ/cụm tiếng Anh: nghĩa tiếng Việt" — tiếng Anh in đậm, nghĩa tiếng Việt không in đậm
+    const VIC=/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+    const envi=(p,f)=>{const m=p.match(/^([^()]+?) \(([^()]*)\)(.*)$/);if(!m||VIC.test(m[1].replace(/\+ .*$/,''))||!VIC.test(m[2]))return null;const rest=m[3].replace(/^:\s*/,'').trim();return `<b>${f(m[1])}</b>${/[.!?]$/.test(m[1])?' ':': '}${E(m[2])}${rest?` – ${HL(rest,false)}`:''}`};
+    const head2=x.h==='Cấu trúc trong đề'?'':head;   // bỏ dòng tiêu đề "Cấu trúc trong đề"
+    return `<div class="sblk ${c}">${head2}<ul class="tr${col?'':' gm'}">${(col?x.p.flatMap(p=>p.split('; ')):x.p).map(p=>col?`<li>${envi(p,t=>HL(t,true))||`<b>${HL(p,true)}</b>`}</li>`:`<li>${envi(p,FM)||FM(p)}</li>`).join('')}</ul>${ex}</div>`};
   return `<div class="elist">`+list.map(u=>{
     const kt=!!u.kt;   // bài Test tổng hợp: A = từ mới + 2 phần Collocation; B = Use of English – ngữ pháp trong đề (không có phát âm)
     const col=kt?u.s.filter(x=>/^Collocation/i.test(x.h)):[], gram=kt?u.s.filter(x=>!/^Collocation/i.test(x.h)):u.s;
