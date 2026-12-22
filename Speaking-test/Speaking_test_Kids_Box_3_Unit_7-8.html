@@ -41,6 +41,9 @@ button{font-family:inherit;cursor:pointer;border:none}
 .picwrap svg.scene{width:100%;height:100%;display:block}
 #qbox{position:absolute;left:0;top:404px;width:1280px;padding:0 120px;text-align:center}
 #qtext{font-weight:900;font-size:46px;line-height:1.15;color:#1f3a5f}
+#qtext.num{display:inline-block;text-align:left;line-height:1.4}
+#qtext.num b{color:#e2701d;display:inline-block;width:54px}
+#qbadge{position:absolute;left:30px;top:14px;width:206px;text-align:center;font-weight:900;font-size:27px;color:#fff;background:#e2552d;border-radius:18px;padding:12px 6px;box-shadow:0 5px 0 #a83a1b;transform:rotate(-4deg)}
 #hint{margin-top:10px;font-weight:800;font-size:31px;line-height:1.3;color:#e2701d}
 #speak{position:absolute;right:46px;top:310px;width:58px;height:58px;border-radius:50%;background:#fff;border:3px solid #1f3a5f;font-size:28px}
 
@@ -407,7 +410,7 @@ const GAMES={
      {q:"Compare the lion and the cat.<br>Say two sentences!",tall:true,hint:"→ The lion is __________.<br>The cat is __________.",ans:"The lion is stronger than the cat. The cat is weaker than the lion.",note:"✓ nói đủ 2 câu so sánh đúng. ½ nếu chỉ 1 câu.",pic:()=>compare('lion',200,'cat',200)},
      {q:"Make a riddle about this animal!<br>Give two clues.",tall:true,hint:"→ It lives ________.",ans:"Học sinh tự nói (VD: It lives in the sea. It's big. What is it? – shark).",note:"✓ nói đúng 2 gợi ý (nơi sống, kích cỡ, thức ăn) rồi hỏi What is it? ½ nếu chỉ 1 gợi ý.",pic:()=>animalCircle('shark',1),free:true},
      {q:"Choose your favourite wild animal.<br>Tell me about it!",tall:true,hint:"→ My favourite animal is a ________.",ans:"Học sinh tự nói 3 câu (VD: My favourite animal is a bear. It's big. It lives in a cave.)",note:"✓ nói đủ 3 câu đúng. ½ nếu 1–2 câu.",pic:()=>collage(),free:true},
-     {q:"Quick fire! Where does the dolphin live?<br>What does the kangaroo eat? Where does the bat live?",tall:true,hint:"",ans:"It lives in the sea. It eats leaves. It lives in a cave.",note:"✓ đúng cả 3 câu. ½ nếu đúng 1–2 câu.",pic:()=>trio('dolphin','kangaroo','bat')}
+     {badge:"Quick fire!",num:true,q:"Where does the dolphin live?<br>What does the kangaroo eat?<br>Where does the bat live?",tall:true,hint:"",ans:"1. It lives in the sea. 2. It eats leaves. 3. It lives in a cave.",note:"✓ đúng cả 3 câu. ½ nếu đúng 1–2 câu.",pic:()=>trio('dolphin','kangaroo','bat')}
     ]}
   ]},
  8:{
@@ -544,7 +547,7 @@ function go(name){
   S.screen=name;
   if(name==='result')stopTimer();
   render();
-  if(/^q\d_\d$/.test(name)&&autoRead){const q=curQuestion();setTimeout(()=>{if(S.screen===name)speak(q.q);},350);}
+  if(/^q\d_\d$/.test(name)&&autoRead){const q=curQuestion();setTimeout(()=>{if(S.screen===name)speak(qSay(q));},350);}
   if(name==='hello'&&autoRead)setTimeout(()=>{if(S.screen==='hello')speak("Hello! What's your name?");},350);
 }
 function next(){const l=screenList();const i=l.indexOf(S.screen);if(i<l.length-1)go(l[i+1]);}
@@ -622,7 +625,7 @@ function renderScreen(){
     const q=curQuestion();
     const pic=q.pic();
     const cls=/^<div/.test(pic)||/viewBox="0 0 900/.test(pic)?' wide':(/viewBox="0 0 640 400"/.test(pic)?' sq':'');
-    el.innerHTML='<div class="picwrap'+cls+'">'+pic+'</div><div id="qbox"><div id="qtext">'+q.q+'</div><div id="hint">'+(q.hintHTML||q.hint.replace(/\.\s+(?=\S)/g,'.<br>'))+'</div></div><button id="speak" data-act="speak">🔊</button>';
+    el.innerHTML='<div class="picwrap'+cls+'">'+pic+'</div><div id="qbox"><div id="qtext"'+(q.num?' class="num"':'')+'>'+qHTML(q)+'</div><div id="hint">'+(q.hintHTML||q.hint.replace(/\.\s+(?=\S)/g,'.<br>'))+'</div></div><button id="speak" data-act="speak">🔊</button>'+(q.badge?'<div id="qbadge">⚡ '+q.badge+'</div>':'');
     if(q.tall){
       el.querySelector('.picwrap').style.height='310px';el.querySelector('.picwrap').style.background='#fff6dc';
       $('#qbox').style.top='330px';$('#qtext').style.fontSize='40px';$('#hint').style.fontSize='28px';
@@ -632,6 +635,8 @@ function renderScreen(){
   }
   else if(sc==='result'){renderResult(el);}
 }
+function qHTML(q){return q.num?q.q.split('<br>').map((t,i)=>'<div><b>'+(i+1)+'.</b> '+t+'</div>').join(''):q.q;}
+function qSay(q){return (q.badge?q.badge+' ':'')+q.q;}
 function fitQ(tall){
   // keep question and hint inside the free area; shrink the text if a font is wider than expected
   const qt=$('#qtext'),h=$('#hint'),box=$('#qbox');if(!qt||!h)return;
@@ -704,7 +709,7 @@ function renderPanel(){
     h+='<h4>Chuyển nhanh</h4>';
     screenList().forEach(s=>{if(s==='name'||s==='result')return;h+='<button class="pb" data-act="jump" data-s="'+s+'" style="padding:4px 9px;font-size:15px">'+s.replace('choose','chọn U').replace('hello','Hello')+'</button>';});
     h+='<details><summary>Tất cả đáp án</summary>';
-    [7,8].forEach(u=>GAMES[u].list.forEach(g=>{h+='<div class="ql"><b>Unit '+u+' '+'★'.repeat(g.stars)+' – '+g.name+'</b></div>';g.qs.forEach((qq,i)=>{h+='<div class="ql">'+(i+1)+'. '+esc(qq.q.replace(/<br>/g,' '))+'<br><b>→ '+esc(qq.ans)+'</b></div>';});}));
+    [7,8].forEach(u=>GAMES[u].list.forEach(g=>{h+='<div class="ql"><b>Unit '+u+' '+'★'.repeat(g.stars)+' – '+g.name+'</b></div>';g.qs.forEach((qq,i)=>{h+='<div class="ql">'+(i+1)+'. '+(qq.num?(qq.badge||'')+qHTML(qq):esc(qq.q.replace(/<br>/g,' ')))+'<br><b>→ '+esc(qq.ans)+'</b></div>';});}));
     h+='</details>';
   }
   p.innerHTML=h;
@@ -766,7 +771,7 @@ document.addEventListener('click',e=>{
     case 'no':mark(0);break;
     case 'pick':pickGame(+t.dataset.u,t.dataset.g);break;
     case 'swap':go('choose'+(S.screen[1]));break;
-    case 'speak':{const q=curQuestion();speak(q?q.q:"What's your name?");break;}
+    case 'speak':{const q=curQuestion();speak(q?qSay(q):"What's your name?");break;}
     case 'pause':S.paused=!S.paused;lastTick=performance.now();renderTop();break;
     case 'gear':$('#panel').classList.toggle('open');renderPanel();break;
     case 'testvoice':speak('Which animal is bigger, the whale or the dolphin?');break;
