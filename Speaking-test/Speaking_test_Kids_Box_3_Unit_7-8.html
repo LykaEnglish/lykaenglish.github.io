@@ -45,6 +45,9 @@ button{font-family:inherit;cursor:pointer;border:none}
 #qtext.num b{color:#e2701d;display:inline-block;width:54px}
 #qtext.pair{display:inline-grid;grid-template-columns:auto auto;column-gap:36px;row-gap:22px;align-items:baseline;text-align:left;white-space:nowrap}
 #qtext.pair .ph{font-weight:800;font-size:32px;color:#e2701d}
+.spk{width:46px;height:46px;border-radius:50%;background:#fff;border:3px solid #1f3a5f;font-size:22px;padding:0;margin-right:10px;vertical-align:middle;cursor:pointer}
+#hint .spk{width:38px;height:38px;font-size:18px;margin:2px 8px 2px 0}
+#qtext.multi{display:inline-block;text-align:left;line-height:1.3}
 #qbadge{position:absolute;left:30px;top:14px;width:206px;text-align:center;font-weight:900;font-size:27px;color:#fff;background:#e2552d;border-radius:18px;padding:12px 6px;box-shadow:0 5px 0 #a83a1b;transform:rotate(-4deg)}
 #hint{margin-top:10px;font-weight:800;font-size:31px;line-height:1.3;color:#e2701d}
 #speak{position:absolute;right:46px;top:310px;width:58px;height:58px;border-radius:50%;background:#fff;border:3px solid #1f3a5f;font-size:28px}
@@ -429,14 +432,18 @@ const GAMES={
    {id:'B',stars:2,name:'Yesterday Detective',thumb:()=>parkPic('snowing','yesterday'),
     qs:[
      {q:"What was the weather like yesterday?<br>What's the weather like today?",tall:true,hint:"",hints:["→ It was ________.","→ It's ________."],ans:"It was snowy. It's sunny.",note:"✓ nói đủ 2 câu đúng. ½ nếu 1 câu. Chấp nhận: It was cold / snowy; It's hot / sunny.",pic:()=>row([parkPic('snowing','yesterday'),parkPic('sunny','today')])},
-     {q:"Was she in a T-shirt yesterday?<br>What was she in?",tall:true,hint:"",hintHTML:'<div style="display:flex;justify-content:center;gap:48px;text-align:left"><div>Yes, ______.</div><div style="width:4px;border-radius:2px;background:#1f3a5f"></div><div>No, ______.<br>She was ______.</div></div>',ans:"No, she wasn't. She was in a sweater and a scarf.",note:"✓ nói đủ 2 câu đúng (She was in a sweater / a scarf). ½ nếu chỉ nói No, she wasn't.",pic:()=>parkPic('snowing','yesterday')},
+     {multi:true,q:"Was she in a T-shirt yesterday?<br>What was she in?",tall:true,hint:"",hintHTML:'<div style="display:flex;justify-content:center;gap:48px;text-align:left"><div>Yes, ______.</div><div style="width:4px;border-radius:2px;background:#1f3a5f"></div><div>No, ______.<br>She was ______.</div></div>',ans:"No, she wasn't. She was in a sweater and a scarf.",note:"✓ nói đủ 2 câu đúng (She was in a sweater / a scarf). ½ nếu chỉ nói No, she wasn't.",pic:()=>parkPic('snowing','yesterday')},
      {q:"Where were they yesterday?<br>What was the weather like?",tall:true,hint:"",hints:["→ They were ________.","→ It was ________."],ans:"They were at the beach. It was windy.",note:"✓ nói đủ 2 câu đúng. ½ nếu 1 câu. Chấp nhận: On the beach.",pic:()=>kidsPic()},
      {q:"Where were you last weekend?<br>What was the weather like?",tall:true,hint:"",hints:["→ I was ________.","→ It was ________."],ans:"Học sinh tự nói (VD: I was at home. It was sunny.)",note:"✓ dùng I was + nơi chốn và It was + thời tiết. ½ nếu 1 câu.",pic:()=>calendarPic(),free:true},
-     {q:"Choose a picture.<br>Pretend you were there yesterday. Tell me about it!",tall:true,hint:"",hintHTML:'<div style="display:inline-block;text-align:left">1. Where were you?<br>2. What was the weather like?<br>3. Were you happy?</div>',ans:"Học sinh tự nói 3 câu (VD: I was at the beach. It was sunny. I was happy.)",note:"✓ nói đủ 3 câu: I was + nơi chốn; It was + thời tiết; I was + cảm xúc (happy / sad…) hoặc Yes, I was. / No, I wasn't. ½ nếu 1–2 câu.",pic:()=>row([scene('beach','sunny',null,'beach'),scene('mountains','snowing',null,'mountains'),scene('city','raining',null,'city'),scene('country','windy',null,'country')],true),free:true}
+     {say:["Where were you?","What was the weather like?","Were you happy?"],q:"Choose a picture.<br>Pretend you were there yesterday. Tell me about it!",tall:true,hint:"",hintHTML:'<div style="display:inline-block;text-align:left">'+[0,1,2].map(i=>spk(i)+' '+(i+1)+'. '+['Where were you?','What was the weather like?','Were you happy?'][i]).join('<br>')+'</div>',ans:"Học sinh tự nói 3 câu (VD: I was at the beach. It was sunny. I was happy.)",note:"✓ nói đủ 3 câu: I was + nơi chốn; It was + thời tiết; I was + cảm xúc (happy / sad…) hoặc Yes, I was. / No, I wasn't. ½ nếu 1–2 câu.",pic:()=>row([scene('beach','sunny',null,'beach'),scene('mountains','snowing',null,'mountains'),scene('city','raining',null,'city'),scene('country','windy',null,'country')],true),free:true}
     ]}
   ]}
 };
 function allQuestionsFor(unit,id){return GAMES[unit].list.find(g=>g.id===id).qs;}
+
+function multiQ(q){return !!(q.num||q.hints||q.multi);}
+function spk(n){return '<button class="spk" data-act="say" data-n="'+n+'" aria-label="Nghe câu '+(n+1)+'">🔊</button>';}
+function sayList(q){return q.say||q.q.split('<br>');}
 
 /* ================== state ================== */
 const KEY='kb3_u78_records_v1';
@@ -483,7 +490,7 @@ function ting(){
     });
   }catch(e){}
 }
-let VOICES=[], voiceName=localStorage.getItem('kb3_voice2')||'', autoRead=(localStorage.getItem('kb3_autoread')!=='0');
+let VOICES=[], voiceName=localStorage.getItem('kb3_voice2')||'';
 function loadVoices(){
   if(!window.speechSynthesis)return;
   VOICES=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
@@ -549,8 +556,7 @@ function go(name){
   S.screen=name;
   if(name==='result')stopTimer();
   render();
-  if(/^q\d_\d$/.test(name)&&autoRead){const q=curQuestion();setTimeout(()=>{if(S.screen===name)speak(qSay(q));},350);}
-  if(name==='hello'&&autoRead)setTimeout(()=>{if(S.screen==='hello')speak("Hello! What's your name?");},350);
+  try{_spkId++;speechSynthesis.cancel();}catch(e){}
 }
 function next(){const l=screenList();const i=l.indexOf(S.screen);if(i<l.length-1)go(l[i+1]);}
 function back(){const l=screenList();const i=l.indexOf(S.screen);if(i>0)go(l[i-1]);}
@@ -627,19 +633,19 @@ function renderScreen(){
     const q=curQuestion();
     const pic=q.pic();
     const cls=/^<div/.test(pic)||/viewBox="0 0 900/.test(pic)?' wide':(/viewBox="0 0 640 400"/.test(pic)?' sq':'');
-    el.innerHTML='<div class="picwrap'+cls+'">'+pic+'</div><div id="qbox"><div id="qtext"'+(q.num?' class="num"':q.hints?' class="pair"':'')+'>'+qHTML(q)+'</div><div id="hint">'+(q.hintHTML||q.hint.replace(/\.\s+(?=\S)/g,'.<br>'))+'</div></div><button id="speak" data-act="speak">🔊</button>'+(q.badge?'<div id="qbadge">⚡ '+q.badge+'</div>':'');
+    el.innerHTML='<div class="picwrap'+cls+'">'+pic+'</div><div id="qbox"><div id="qtext"'+(q.num?' class="num"':q.hints?' class="pair"':q.multi?' class="multi"':'')+'>'+qHTML(q,true)+'</div><div id="hint">'+(q.hintHTML||q.hint.replace(/\.\s+(?=\S)/g,'.<br>'))+'</div></div>'+(multiQ(q)?'':'<button id="speak" data-act="speak">🔊</button>')+(q.badge?'<div id="qbadge">⚡ '+q.badge+'</div>':'');
     if(q.tall){
       el.querySelector('.picwrap').style.height='310px';el.querySelector('.picwrap').style.background='#fff6dc';
       $('#qbox').style.top='330px';$('#qtext').style.fontSize='40px';$('#hint').style.fontSize='28px';
-      $('#speak').style.top='250px';
+      if($('#speak'))$('#speak').style.top='250px';
     }
     if(q.hints){$('#qbox').style.padding='0 40px';$('#qbox').style.top='348px';}
     fitQ(!!q.tall);
   }
   else if(sc==='result'){renderResult(el);}
 }
-function qHTML(q){if(q.hints)return q.q.split('<br>').map((t,i)=>'<span>'+t+'</span><span class="ph">'+q.hints[i]+'</span>').join('');return q.num?q.q.split('<br>').map((t,i)=>'<div><b>'+(i+1)+'.</b> '+t+'</div>').join(''):q.q;}
-function qSay(q){return (q.badge?q.badge+' ':'')+q.q;}
+function qHTML(q,sp){const b=i=>sp?spk(i)+' ':'';if(q.hints)return q.q.split('<br>').map((t,i)=>'<span>'+b(i)+t+'</span><span class="ph">'+q.hints[i]+'</span>').join('');return q.num?q.q.split('<br>').map((t,i)=>'<div>'+b(i)+'<b>'+(i+1)+'.</b> '+t+'</div>').join(''):q.multi?q.q.split('<br>').map((t,i)=>'<div>'+b(i)+t+'</div>').join(''):q.q;}
+function qSay(q){return q.q;}
 function fitQ(tall){
   // keep question and hint inside the free area; shrink the text if a font is wider than expected
   const qt=$('#qtext'),h=$('#hint'),box=$('#qbox');if(!qt||!h)return;
@@ -704,7 +710,7 @@ function renderPanel(){
     if(q)h+='<h4>Đáp án</h4><div class="ans">'+esc(q.ans)+'</div><div class="note">'+esc(q.note)+'</div><div class="note" style="margin-top:6px">Đã ✓ '+f1(correctCount())+'/'+allQ()+'</div>';
     else if(sc==='hello')h+='<h4>Hello (không chấm điểm)</h4><div class="ans">Hello! What\'s your name? – My name\'s …</div><div class="note">Có thể hỏi thêm: How are you? – I\'m fine, thank you.</div>';
     const cv=pickVoice();
-    h+='<h4>Âm thanh &amp; giọng đọc</h4>'+(VOICES.length?'<div class="note" style="margin-bottom:4px">Giọng đang dùng: <b style="color:#fff">'+esc(cv.name)+' ('+cv.lang+')</b></div><div class="note" style="margin-bottom:6px">Tự nhiên nhất: Microsoft Edge, giọng "Sonia Online (Natural)" hoặc "Libby Online (Natural)"; Chrome: "Google UK English Female".</div>':'<div class="rem" style="background:#7a1f12">Máy này chưa có giọng tiếng Anh nên câu hỏi có thể bị đọc bằng giọng tiếng Việt (chữ "is" đọc thành "ai-ét"). Hãy cài giọng English (UK hoặc US) trong cài đặt hệ thống, tải lại trang rồi chọn giọng ở đây.</div>')+'<label><input type="checkbox" id="ar" '+(autoRead?'checked':'')+'> Tự đọc câu hỏi</label>'+
+    h+='<h4>Âm thanh &amp; giọng đọc</h4>'+(VOICES.length?'<div class="note" style="margin-bottom:4px">Giọng đang dùng: <b style="color:#fff">'+esc(cv.name)+' ('+cv.lang+')</b></div><div class="note" style="margin-bottom:6px">Tự nhiên nhất: Microsoft Edge, giọng "Sonia Online (Natural)" hoặc "Libby Online (Natural)"; Chrome: "Google UK English Female".</div>':'<div class="rem" style="background:#7a1f12">Máy này chưa có giọng tiếng Anh nên câu hỏi có thể bị đọc bằng giọng tiếng Việt (chữ "is" đọc thành "ai-ét"). Hãy cài giọng English (UK hoặc US) trong cài đặt hệ thống, tải lại trang rồi chọn giọng ở đây.</div>')+
      '<select id="vsel">'+(VOICES.length?VOICES.slice().sort((a,b)=>voiceScore(b)-voiceScore(a)).map(v=>'<option value="'+esc(v.name)+'"'+(cv.name===v.name?' selected':'')+'>'+(NATURAL_VOICE.test(v.name)?'★ ':'')+esc(v.name)+' ('+v.lang+')</option>').join(''):'<option>(chưa có giọng tiếng Anh trên máy này)</option>')+'</select>'+
      '<button class="pb" data-act="testvoice">Nghe thử</button><button class="pb" data-act="testting">Nghe tiếng ✓</button>'+
      '<h4>Chọn cách đọc chữ "is" (chỉ áp dụng cho giọng thường, không áp dụng giọng Natural)</h4><div>'+['is','iz','izz','ihz','iss','ihs'].map(v=>'<button class="pb" data-act="tryis" data-v="'+v+'" style="'+(curIs()===v?'outline:3px solid #ffd166':'')+'">'+v+'</button>').join('')+'</div>'+
@@ -716,7 +722,6 @@ function renderPanel(){
     h+='</details>';
   }
   p.innerHTML=h;
-  const ar=$('#ar');if(ar)ar.onchange=()=>{autoRead=ar.checked;localStorage.setItem('kb3_autoread',autoRead?'1':'0');};
   const pr=$('#pron');if(pr)pr.oninput=()=>{PRON=pr.value;try{localStorage.setItem('kb3_pron',PRON);}catch(e){}};
   const vs=$('#vsel');if(vs)vs.onchange=()=>{voiceName=vs.value;localStorage.setItem('kb3_voice2',voiceName);};
 }
@@ -775,6 +780,7 @@ document.addEventListener('click',e=>{
     case 'pick':pickGame(+t.dataset.u,t.dataset.g);break;
     case 'swap':go('choose'+(S.screen[1]));break;
     case 'speak':{const q=curQuestion();speak(q?qSay(q):"What's your name?");break;}
+    case 'say':{const q=curQuestion();if(q)speak(sayList(q)[+t.dataset.n]);break;}
     case 'pause':S.paused=!S.paused;lastTick=performance.now();renderTop();break;
     case 'gear':$('#panel').classList.toggle('open');renderPanel();break;
     case 'testvoice':speak('Which animal is bigger, the whale or the dolphin?');break;
