@@ -769,9 +769,9 @@ function show(){
   if(q.t==='pic') main.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answerPic(+b.dataset.k));
   if(q.t==='para'){const ta=$('#pa');ta.focus();ta.oninput=()=>{const n=wordCount(ta.value);const wc=$('#wc');wc.textContent=n+' words';wc.classList.toggle('good',n>=30&&n<=40)};$('#chk').onclick=checkPara}
   if(q.t==='fix') main.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answerFix(+b.dataset.k));
-  if(q.t==='write'){const inp=$('#ans');inp.focus();$('#chk').onclick=checkWrite;inp.onkeydown=e=>{if(e.key==='Enter')checkWrite()}}
+  if(q.t==='write'){const inp=$('#ans');inp.focus();$('#chk').onclick=checkWrite;}
   if(q.t==='write'&&q.dict){const b=$('#sayq');b.onclick=()=>{say(q.dict);b.classList.add('on');setTimeout(()=>b.classList.remove('on'),1200)};setTimeout(()=>say(q.dict),300)}
-  if(q.t==='cloze'){const ins=[...main.querySelectorAll('.ci')];if(ins[0])ins[0].focus();ins.forEach((x,k)=>x.onkeydown=e=>{if(e.key==='Enter'){if(k<ins.length-1)ins[k+1].focus();else checkCloze()}});$('#chk').onclick=checkCloze}
+  if(q.t==='cloze'){const ins=[...main.querySelectorAll('.ci')];if(ins[0])ins[0].focus();$('#chk').onclick=checkCloze}
   if(q.t==='order'){q._pool=shuffle(q.w);{let _t=0;while(_t++<30&&q.w.length>2&&q._pool.every((x,i)=>x===q.w[i]))q._pool=shuffle(q.w)}drawOrder();$('#chk').onclick=checkOrder}
   if(q.t==='assign'){if(q.cols){drawCols();$('#chk').onclick=checkCols}else{drawAssign();$('#chk').onclick=checkAssign}}
 }
@@ -989,7 +989,7 @@ function answerFix(k){
   const seg=q._labs.find(s=>s[0]===q.a);
   $('#step2').innerHTML=`<div class="step2"><div class="lbl">✔ Đúng rồi, +${ptsOf(q)/2} điểm! Bây giờ sửa lại phần gạch chân <b>${q.a}</b> (“${esc(seg[1])}”) thành:</div>
     <div class="typebox"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Corrected form"><button class="btn" id="chk">Check ✔</button></div></div>`;
-  const inp=$('#ans');inp.focus();$('#chk').onclick=checkFix;inp.onkeydown=e=>{if(e.key==='Enter')checkFix()};
+  const inp=$('#ans');inp.focus();$('#chk').onclick=checkFix;
   locked=true;q._wait=true;
 }
 function checkFix(){
@@ -1687,6 +1687,32 @@ $('#sub').onclick=()=>{
   $('#dlgsub').onclick=submitNow;
 };
 $('#palbtn').onclick=()=>{const p=$('#pal');p.classList.toggle('hidden');if(!p.classList.contains('hidden'))drawPal()};
+/* ---------- Enter = nút Check ở mọi câu tự luận ----------
+   Bấm Enter thì chấm và dừng lại ở phần nhận xét; bấm Enter lần nữa mới sang câu tiếp theo.
+   Ô còn trống thì Enter không chấm; nhiều ô trống thì Enter sang ô chưa điền, đủ ô mới chấm. */
+let _enterAt=0;
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.code!=='Enter'&&e.code!=='NumpadEnter')return;
+  const t=e.target,stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
+  if(e.repeat||Date.now()-_enterAt<350)return stop();   // giữ phím hoặc bấm đúp: không nhảy qua phần nhận xét
+  if(t.id==='vin'){if(!t.value.trim())stop();else _enterAt=Date.now();return}
+  const c=$('#chk'),q=QUESTIONS[i];
+  if(!c||c.disabled||!q||$('#ovl'))return;
+  if(t.id==='chk'){_enterAt=Date.now();return}
+  if(t!==document.body&&!main.contains(t))return;
+  const doCheck=()=>{stop();_enterAt=Date.now();c.click()};
+  if(t.id==='ans'){if(t.value.trim())doCheck();else stop();return}
+  if(t.id==='pa'){if(e.shiftKey)return;if(t.value.trim())doCheck();else stop();return}
+  if(t.classList.contains('ci')){
+    const ins=[...main.querySelectorAll('.ci')],k=ins.indexOf(t);
+    const em=ins.slice(k+1).concat(ins.slice(0,k+1)).find(x=>!x.value.trim());
+    if(em){stop();em.focus()}else doCheck();
+    return;
+  }
+  if(q.t==='order'&&q._cur&&q._pool&&q._cur.length===q._pool.length)doCheck();
+  else if(q.t==='assign'&&q._v&&q.rows.every((r,k)=>q._v[k]!=null))doCheck();
+},true);
+document.addEventListener('focusin',e=>{const t=e.target;if(t.id==='ans'||t.id==='vin'||(t.classList&&t.classList.contains('ci')))t.enterKeyHint='go'});
 document.addEventListener('keydown',e=>{
   const q=QUESTIONS[i];if(!q||!ACTIVE)return;
   if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
