@@ -291,6 +291,7 @@ u{text-decoration-skip-ink:none}
 .opts.pics.four{grid-template-columns:repeat(4,1fr)}
 @media(max-width:640px){.opts.pics.four{grid-template-columns:1fr 1fr!important}}
 .ctab .ccol{min-height:230px;padding-bottom:12px}.ctab .ccol .cw{display:inline-block;width:auto;max-width:calc(100% - 12px);margin:8px 0 0 6px;min-height:0;padding:7px 12px;border:2px solid var(--navy);border-radius:12px;color:var(--navy);background:#fff;font-size:19px}.ctab .ccol .cw.right{border-color:var(--green);color:#0b6b5f}.ctab .ccol .cw.wrong{border-color:var(--red)}@media(max-width:640px){.ctab .ccol{min-height:150px}}
+.elist>.tcard{min-width:0}table.ctab{display:table;overflow:visible}table.ctab td{min-width:170px}table.ctab .grow{gap:6px;margin:6px 0}table.ctab .grow .spk.gs{width:32px;height:32px;min-height:32px}
 </style>
 </head>
 <body>
@@ -967,7 +968,7 @@ function tensesHTML(){
   const c=TENSES.contrast;
   h+=`<div class="tcard"><div class="eh"><span class="en">${esc(c.t)}</span></div>
     <div class="ctw"><table class="ctab"><thead><tr><th></th><th>${esc(c.cols[0])}</th><th>${esc(c.cols[1])}</th></tr></thead><tbody>
-    ${c.rows.map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>
+    ${c.rows.map(r=>{const cell=x=>/Dấu hiệu/.test(r[0])?sigRows(x):esc(x);return `<tr><th>${esc(r[0])}</th><td>${cell(r[1])}</td><td>${cell(r[2])}</td></tr>`}).join('')}</tbody></table></div>
     <ul class="tr">${L(c.tips)}</ul></div></div>`;
   return h;
 }
