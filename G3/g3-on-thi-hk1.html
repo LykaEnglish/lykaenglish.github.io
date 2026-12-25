@@ -310,6 +310,7 @@ u{text-decoration-skip-ink:none}
 .grow.exx::before{content:none!important}.grow{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.grow .spk.gs{flex:0 0 auto;width:38px;height:38px;min-height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center}.gtx{min-width:0;overflow-wrap:anywhere}.gvi{display:block;font-weight:400;color:#45607a}.gred{color:#e63946;font-weight:800}
 .vpos{font-style:normal;color:#6b4f9a;font-weight:400}
 .achip,.ccol .cw{touch-action:none}.achip.drag{position:fixed;z-index:90;pointer-events:none;opacity:.95;box-shadow:0 8px 18px rgba(0,0,0,.25)}.ccol.over{background:#fff3c4!important;box-shadow:inset 0 0 0 4px #ffd60a}
+.ctab .ccol{min-height:230px;padding-bottom:12px}.ctab .ccol .cw{display:inline-block;width:auto;max-width:calc(100% - 12px);margin:8px 0 0 6px;min-height:0;padding:7px 12px;border:2px solid var(--navy);border-radius:12px;color:var(--navy);background:#fff;font-size:19px}.ctab .ccol .cw.right{border-color:var(--green);color:#0b6b5f}.ctab .ccol .cw.wrong{border-color:var(--red)}@media(max-width:640px){.ctab .ccol{min-height:150px}}
 </style>
 </head>
 <body>
@@ -722,7 +723,7 @@ function drawCols(res){
     let h=`<div class="ccol" data-c="${ci}"><div class="chd">${esc(c)}</div>`;
     ks.forEach(k=>{const r=q.rows[k];const cl=res?(q._v[k]===r.a?' right':' wrong'):'';
       h+=`<button class="cw${cl}" data-k="${k}"${res?' disabled':''}>${esc(r.s)}${res&&q._v[k]!==r.a?`<span class="ac">→ ${esc(r.a)}</span>`:''}</button>`});
-    for(let n=ks.length;n<per;n++)h+='<div class="cl"></div>';
+    
     return h+'</div>'}).join('');
   if(res){
     const miss=q.rows.map((r,k)=>q._v[k]==null?k:-1).filter(k=>k>=0);
@@ -730,7 +731,7 @@ function drawCols(res){
     return;
   }
   bank.querySelectorAll('.achip').forEach(b=>b.onclick=()=>{if(locked)return;const k=+b.dataset.k;q._sel=q._sel===k?-1:k;drawCols()});
-  tab.querySelectorAll('.cw').forEach(b=>b.onclick=e=>{e.stopPropagation();if(locked)return;q._v[+b.dataset.k]=null;q._sel=-1;drawCols()});
+  tab.querySelectorAll('.cw').forEach(b=>b.onclick=e=>{if(locked||q._sel>=0)return;e.stopPropagation();q._v[+b.dataset.k]=null;drawCols()});
   tab.querySelectorAll('.ccol').forEach(c=>c.onclick=()=>{if(locked||q._sel<0)return;q._v[q._sel]=q.cats[+c.dataset.c];q._sel=-1;drawCols()});
   dragCols(q);
 }
@@ -1050,7 +1051,7 @@ function theoryHTML(qs,all){
   const ids=Object.keys(g).filter(id=>THEORY[id]).sort((a,b)=>g[b].length-g[a].length);
   return `<div class="elist">`+ids.map(id=>{const t=THEORY[id];
     return `<div class="tcard"><div class="eh"><span class="en">${esc(t.t)}</span></div>
-      <ul class="tr">${t.r.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+      <ul class="tr">${t.r.map(r=>{const m=r.match(/^Dấu hiệu:\s*([\s\S]*?)(?:\s+(Hỏi:[\s\S]*))?$/);return m?`<li class="gsig"><b>Dấu hiệu nhận biết</b>${sigRows(m[1])}</li>${m[2]?`<li>${esc(m[2])}</li>`:''}`:`<li>${esc(r)}</li>`}).join('')}</ul>
       <div class="tx"><b>Ví dụ:</b>${t.x.map(x=>gexRow(x,esc(x),GEX[x])).join('')}</div></div>`}).join('')+`</div>`;
 }
 function notebookHTML(list){
@@ -1628,29 +1629,21 @@ $('#sub').onclick=()=>{
 };
 $('#palbtn').onclick=()=>{const p=$('#pal');p.classList.toggle('hidden');if(!p.classList.contains('hidden'))drawPal()};
 /* ---------- Enter = nút Check ở mọi câu tự luận ----------
-   Bấm Enter thì chấm và dừng lại ở phần nhận xét; bấm Enter lần nữa mới sang câu tiếp theo.
-   Ô còn trống thì Enter không chấm; nhiều ô trống thì Enter sang ô chưa điền, đủ ô mới chấm. */
+   Enter luôn giống nút Check, kể cả khi ô còn trống (chấm sai, 0 điểm). Chấm xong dừng ở phần nhận xét;
+   bấm Enter lần nữa mới sang câu tiếp theo. */
 let _enterAt=0;
 document.addEventListener('keydown',e=>{
   if(e.key!=='Enter'&&e.code!=='Enter'&&e.code!=='NumpadEnter')return;
   const t=e.target,stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
   if(e.repeat||Date.now()-_enterAt<350)return stop();   // giữ phím hoặc bấm đúp: không nhảy qua phần nhận xét
-  if(t.id==='vin'){if(!t.value.trim())stop();else _enterAt=Date.now();return}
+  if(t.id==='vin'){_enterAt=Date.now();return}
   const c=$('#chk'),q=QUESTIONS[i];
   if(!c||c.disabled||!q||$('#ovl'))return;
   if(t.id==='chk'){_enterAt=Date.now();return}
   if(t!==document.body&&!main.contains(t))return;
-  const doCheck=()=>{stop();_enterAt=Date.now();c.click()};
-  if(t.id==='ans'){if(t.value.trim())doCheck();else stop();return}
-  if(t.id==='pa'){if(e.shiftKey)return;if(t.value.trim())doCheck();else stop();return}
-  if(t.classList.contains('ci')){
-    const ins=[...main.querySelectorAll('.ci')],k=ins.indexOf(t);
-    const em=ins.slice(k+1).concat(ins.slice(0,k+1)).find(x=>!x.value.trim());
-    if(em){stop();em.focus()}else doCheck();
-    return;
-  }
-  if(q.t==='order'&&q._cur&&q._pool&&q._cur.length===q._pool.length)doCheck();
-  else if(q.t==='assign'&&q._v&&q.rows.every((r,k)=>q._v[k]!=null))doCheck();
+  if(t.id==='pa'&&e.shiftKey)return;
+  if(t.tagName==='BUTTON'&&!t.matches('.chip,.achip,.cw,.arow'))return;   // nút loa, quay lại…: Enter bấm chính nút đó
+  stop();_enterAt=Date.now();c.click();
 },true);
 document.addEventListener('focusin',e=>{const t=e.target;if(t.id==='ans'||t.id==='vin'||(t.classList&&t.classList.contains('ci')))t.enterKeyHint='go'});
 document.addEventListener('keydown',e=>{
