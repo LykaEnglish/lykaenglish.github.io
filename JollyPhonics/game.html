@@ -98,6 +98,7 @@ main{flex:1;padding:14px 16px 24px;position:relative}
 .modes button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 16px;font-size:16px;min-height:44px}
 .modes button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 @media(max-width:560px){.kb{margin:6px -8px 0}.kb .kr{gap:4px}.key{width:calc((100vw - 52px)/10);height:54px;font-size:23px;padding:0;border-width:1px}.key.wide{padding:0 16px}}
+@media(max-width:700px){header{gap:8px;padding:8px 10px}header nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:1 1 0;min-width:0}header nav button{white-space:nowrap;flex:none;padding:4px 12px}#sellab{display:none}.pick{margin:0;flex:1 1 100%;min-width:0}.pick select{flex:1 1 0;width:0;min-width:0;max-width:none}.again{white-space:nowrap;padding:8px 14px}}
 /* overlay */
 .ov{position:fixed;inset:0;background:#2b2d4288;display:flex;align-items:center;justify-content:center;z-index:80}
 .ovc{background:#fff;border-radius:28px;padding:26px 34px;text-align:center;max-width:90vw;box-shadow:0 14px 40px #0005}
@@ -256,7 +257,7 @@ const $ = (s,r)=> (r||document).querySelector(s);
 function el(tag,cls,html){const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
 function shuffle(a){a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a;}
 const au=new Audio();
-function say(t){ au.onerror=()=>tts(t); au.src='audio/w_'+encodeURIComponent(t.toLowerCase())+'.mp3?v=c0dd0ee8'; const p=au.play(); if(p)p.catch(()=>{}); }
+function say(t){ au.onerror=()=>tts(t); au.src='audio/w_'+encodeURIComponent(t.toLowerCase())+'.mp3?v=825fdcc5'; const p=au.play(); if(p)p.catch(()=>{}); }
 function tts(t){ try{ if(!window.speechSynthesis) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang='en-GB'; u.rate=.8; speechSynthesis.speak(u);}catch(e){} }
 let cleanup=null, game='A1', setKey=null, tIdx=0;
 function onEnd(){ if(cleanup){cleanup(); cleanup=null;} }
@@ -486,6 +487,7 @@ const GAMES = {
 function buildTabs(){
   const nav=$('#tabs'); nav.innerHTML='';
   Object.keys(GAMES).forEach(k=>{ const g=GAMES[k]; const b=el('button',k===game?'on':'', esc(g.n)+'<small>'+g.sub+'</small>'); b.onclick=()=>{ game=k; buildTabs(); buildSel(); render(); }; nav.appendChild(b); });
+  const o=nav.querySelector('.on'); if(o) nav.scrollLeft=o.offsetLeft-nav.offsetLeft-20;
 }
 function buildSel(){
   const sel=$('#sel'); sel.innerHTML='';
