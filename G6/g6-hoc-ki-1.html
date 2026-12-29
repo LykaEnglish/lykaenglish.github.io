@@ -298,7 +298,7 @@ u{text-decoration-skip-ink:none}
 .clz.plain{white-space:pre-line;line-height:1;font-size:22px}.clz.plain .cb{display:flex;width:max-content;margin:12px 0;gap:10px}.clz.plain .ci{width:11em;max-width:62vw}.clz.plain .cb b{min-width:2.4em;display:inline-block}
 .mrow.kshared{display:block}.kbtn.kwide{width:100%;font-size:20px;padding:12px 18px;text-align:center}.kwide .kws{font-weight:600;font-size:16px;opacity:.9}.vsub{font-weight:800;color:#4B6EB5;margin:14px 0 4px;font-size:18px}.ohint{color:var(--gray);font-size:16px;text-align:center;margin:8px 0 2px}
 .srcsay{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.srcsay .vp{color:#4B6EB5;font-size:.9em}.pat{font-size:1.5rem;letter-spacing:.12em;color:#273F6F;margin:6px 0 10px;font-family:monospace}.spk.on{background:#D9E2F5}.spk.lg{width:44px;height:44px}
-.mcols.kone{grid-template-rows:auto auto 1fr}.mcols.kone .mcol{display:contents}.mcols.kone .mgh{grid-row:1;margin:0}.mcols.kone .c0 .mgh,.mcols.kone .c0 .menu{grid-column:1}.mcols.kone .c1 .mgh,.mcols.kone .c1 .menu{grid-column:2}.mcols.kone .kbar{grid-row:2;grid-column:1/-1}.mcols.kone .menu{grid-row:3;margin:0;max-width:none}@media(max-width:760px){.mcols.kone{grid-template-rows:none}.mcols.kone .kbar{grid-row:auto;grid-column:1;order:0}.mcols.kone .c0 .mgh,.mcols.kone .c0 .menu,.mcols.kone .c1 .mgh,.mcols.kone .c1 .menu{grid-column:1;grid-row:auto}.mcols.kone .c0 .mgh,.mcols.kone .c1 .mgh{margin:0}.mcols.kone .c0 .mgh{order:1}.mcols.kone .c0 .menu{order:2}.mcols.kone .c1 .mgh{order:3}.mcols.kone .c1 .menu{order:4}}.wfs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}.wf{border:2px solid #B8C8E8;background:#EBF0FA;border-radius:12px;padding:6px 12px;font-size:18px;color:var(--ink);text-align:left}.sblk{border-width:2px;border-style:solid;box-shadow:0 2px 0 rgba(0,0,0,.04)}.sblk .sh2{font-size:19px;margin:-8px -10px 8px;padding:7px 12px;border-radius:10px 10px 0 0}
+.mcols.kone{grid-template-rows:auto auto 1fr}.mcols.kone .mcol{display:contents}.mcols.kone .mgh{grid-row:1;margin:0}.mcols.kone .c0 .mgh,.mcols.kone .c0 .menu{grid-column:1}.mcols.kone .c1 .mgh,.mcols.kone .c1 .menu{grid-column:2}.mcols.kone .kbar{grid-row:2;grid-column:1/-1}.mcols.kone .menu{grid-row:3;margin:0;max-width:none}@media(max-width:760px){.mcols.kone{grid-template-rows:none}.mcols.kone .kbar{grid-row:auto;grid-column:1;order:0}.mcols.kone .c0 .mgh,.mcols.kone .c0 .menu,.mcols.kone .c1 .mgh,.mcols.kone .c1 .menu{grid-column:1;grid-row:auto}.mcols.kone .c0 .mgh,.mcols.kone .c1 .mgh{margin:0}.mcols.kone .c0 .mgh{order:1}.mcols.kone .c0 .menu{order:2}.mcols.kone .c1 .mgh{order:3}.mcols.kone .c1 .menu{order:4}}.wfx,.wfw b .wfx{display:inline;color:#D62839;font-size:inherit;font-weight:900}.wfs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}.wf{border:2px solid #B8C8E8;background:#EBF0FA;border-radius:12px;padding:6px 12px;font-size:18px;color:var(--ink);text-align:left}.sblk{border-width:2px;border-style:solid;box-shadow:0 2px 0 rgba(0,0,0,.04)}.sblk .sh2{font-size:19px;margin:-8px -10px 8px;padding:7px 12px;border-radius:10px 10px 0 0}
 .sblk.k0{border-color:#B8C8E8}.sblk.k0 .sh2{background:#E8EEF9;color:#2C477D}.sblk.k1{border-color:#B7C7E7}.sblk.k1 .sh2{background:#E7EDF9;color:#273F6E}.sblk.k2{border-color:#A7DCBF}.sblk.k2 .sh2{background:#E1F6EA;color:#14633B}.sblk.k3{border-color:#EEC587}.sblk.k3 .sh2{background:#F7E5C9;color:#744D1D}.sblk.k4{border-color:#F2B7B5}.sblk.k4 .sh2{background:#FDE7E6;color:#8D211D}
 .tr.gm{list-style:none;margin:4px 0 6px;padding:0}.tr.gm li{position:relative;padding:3px 0 3px 22px;font-weight:500;line-height:1.45}.tr.gm li:before{content:"▸";position:absolute;left:4px;color:#4B6EB5;font-weight:900}
 .vb{color:#D22B24;font-weight:900}.prp{color:#D22B24;font-weight:900}.ngt{font-size:.85em;color:#385A9E;font-weight:600}.pt{display:inline-block;white-space:nowrap;background:#F7E5C9;color:#624118;border:1.5px solid #EEC587;border-radius:7px;padding:0 6px;font-weight:800;font-size:.95em;line-height:1.35}.lb{color:#273F6E;font-weight:800}
@@ -1256,16 +1256,40 @@ function blkIcon(h){
   for(const [re,ic] of m)if(re.test(h))return ic+' ';
   return '⭐ ';
 }
+/*wfhl*/// Word form: in màu phần chữ thay đổi so với từ gốc (từ đầu tiên của họ từ)
+const WFR={depressed:'depress',donation:'donate',various:'vary',die:'die',nation:'nation'};
+const wfRoot=w=>{const r=(w.match(/[A-Za-z-]+/)||[''])[0].toLowerCase();return WFR[r]||r};
+function wfOne(r,w){
+  const l=w.toLowerCase(),lcp=(a,b)=>{let i=0;while(i<a.length&&a[i]===b[i])i++;return i},X=s=>s?`<span class="wfx">${esc(s)}</span>`:'';
+  if(l===r)return esc(w);
+  const p=(l.match(/^(non-|inter|dis|un|in|im|il|ir|re)/)||[''])[0],need=Math.min(3,r.length);
+  let k=lcp(r,l),q=0;
+  if(k<need&&p&&lcp(r,l.slice(p.length))>=need){q=p.length;k=lcp(r,l.slice(q))}
+  if(!q&&k<Math.min(need,2))return esc(w);
+  return X(w.slice(0,q))+esc(w.slice(q,q+k))+X(w.slice(q+k));
+}
+// một dòng trong ô họ từ: dòng đầu là từ gốc nên giữ nguyên; bỏ qua từ đồng nghĩa sau dấu = và phần trong ngoặc
+function wfHL(r,w,i){
+  if(/ >< /.test(w)){const [a,b]=w.split(' >< ');return wfOne(r,a)+' &gt;&lt; '+wfOne(wfRoot(a),b)}
+  const m=w.match(/^([A-Za-z-]+)(.*)$/);return m?wfOne(r,m[1])+esc(m[2]):esc(w);
+}
+// cả họ từ viết trên một dòng: "nation → national → international (quốc tế)"
+function wfArrow(t){
+  const i=t.indexOf(' → ');if(i<0)return esc(t);
+  const r=wfRoot((t.slice(0,i).match(/[A-Za-z-]+$/)||[''])[0]);
+  return esc(t.slice(0,i))+t.slice(i).split(/((?<![\p{L}-])[A-Za-z][A-Za-z-]{2,}(?!\p{L}))/u).map((x,j)=>j%2&&wfOne(r,x)!==esc(x)&&x.length>=r.length-2?wfOne(r,x):esc(x)).join('');
+}
+/*wfhl-end*/
 function unitsHTML(list){
   const E=esc,HL=(t,on)=>esc(t).replace(/\[([^\]]+)\]/g,on?'<mark class="prep">$1</mark>':'$1');   // chỉ mục Collocation tô giới từ; ví dụ và mục khác bỏ dấu ngoặc
-  const wrd=w=>`<div class="vw${w[0].length>22?' wd':''}"><button class="spk" data-w="${E(w[0].replace(/ \(.*$/,'').replace(/ \/ .*$/,''))}" aria-label="Nghe">${SPK_SVG}</button><div class="vt"><span class="ve">${E(w[0])}</span>${w[2]?`<span class="vp">${E(w[2])}</span>`:''}<span class="vv">${w[4]?`<i class="vpos">(${E(w[4])})</i> `:''}${E(w[1])}</span></div></div>`;
+  const wrd=w=>`<div class="vw${w[0].length>22?' wd':''}"><button class="spk" data-w="${E(w[0].replace(/ \(.*$/,'').replace(/ \/ .*$/,''))}" aria-label="Nghe">${SPK_SVG}</button><div class="vt"><span class="ve">${E(w[0])}</span>${w[2]?`<span class="vp">${E(w[2])}</span>`:''}<span class="vv">${w[4]?`<i class="vpos">(${E(w[4])})</i> `:''}${/ → /.test(w[1])?wfArrow(w[1]):E(w[1])}</span></div></div>`;
   let bi=0;
   const blk=x=>{const c='k'+(bi++%5),ic=blkIcon(x.h),head=`<div class="sh2">${ic}${E(x.h)}</div>`;
     const ex=x.x.length?`<div class="tx"><b>Ví dụ</b>${x.x.map(e=>gexRow(e[0],HL(e[0],false),e[1]||GEX[e[0]])).join('')}</div>`:'';
     if(/^(Phát âm|Cách đọc)/i.test(x.h))return `<div class="sblk pron ${c}">${head}${x.p.map(line=>{const q=line.split(' | '),hd=q.shift();
       if(/^(Trong Quiz|Lưu ý)/.test(hd))return `<div class="pnote"><b>${E(hd)}</b> ${q.map(E).join(' · ')}</div>`;
       return `<div class="prw"><div class="pbd">${E(hd)}</div><div class="prr">${q.map(r=>{const m=r.match(/^([^:]+): (.+)$/);return m?`<div class="prl"><span class="psp">${E(m[1])}</span><span class="pwd">${m[2].split(', ').map(w=>`<span class="pchip">${E(w)}</span>`).join('')}</span></div>`:`<div class="prl pdesc">${E(r)}</div>`}).join('')}</div></div>`}).join('')}${ex}</div>`;
-    if(/^(Cấu tạo từ|Word form)/i.test(x.h))return `<div class="sblk ${c}">${head}<div class="wfs">${x.p.map(p=>`<div class="wf"><b>${HL(p,false)}</b></div>`).join('')}</div>${ex}</div>`;
+    if(/^(Cấu tạo từ|Word form)/i.test(x.h))return `<div class="sblk ${c}">${head}<div class="wfs">${x.p.map(p=>`<div class="wf"><b>${wfArrow(p.replace(/\[([^\]]+)\]/g,'$1'))}</b></div>`).join('')}</div>${ex}</div>`;
     const col=/^Collocation/i.test(x.h);
     // cách ghi: "từ/cụm tiếng Anh: nghĩa tiếng Việt" — tiếng Anh in đậm, nghĩa tiếng Việt không in đậm
     const VIC=/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
