@@ -352,12 +352,15 @@ const LEG=[{n:'Trắc nghiệm',m:80},{n:'Tự luận',m:20}];
 function secsOf(k){return (SETS[k]&&SETS[k].secs)||LEG}
 function secIdx(q){return q.s!=null?q.s:(q._n<=40?0:1)}
 function maxOf(k){return (SETS[k]&&SETS[k].max)||100}
+/*thang100*/ /* mọi bài hiện điểm quy đổi .../100; điểm lưu trong máy vẫn là điểm gốc của đề nên bài đã làm, bài đang làm dở không bị lệch */
+function d100(x,k){return Math.round((x||0)*1000/maxOf(k)+1e-6)/10}
+function dq(x){return d100(x,CUR)}
 function nItems(qs){return qs.reduce((a,q)=>a+(q.t==='cloze'?q.items.length:1),0)}
 function ptsOf(q){return q.pt!=null?q.pt:((q.t==='order'||q.t==='write')?4:2)}
 function partLabel(q){return q.part||(q._n<=40?'Phần 1 · Trắc nghiệm':'Phần 2 · Tự luận')}
 function scoreSecs(){const sc=secsOf(CUR).map(()=>0);QUESTIONS.forEach((q,x)=>{sc[Math.min(secIdx(q),sc.length-1)]+=(pts[x]||0)});return sc}
 function starsOf(tot,k){const p=tot/maxOf(k)*100;return p>=90?3:p>=70?2:p>=40?1:0}
-function secText(f){const ss=secsOf(f.key||CUR),sc=f.sc||[f.p1,f.p2];return ss.map((x,j)=>`${x.n} ${sc[j]||0}/${x.m}`).join(' · ')}
+function secText(f){const ss=secsOf(f.key||CUR),sc=f.sc||[f.p1,f.p2];return ss.map((x,j)=>`${x.n} ${d100(sc[j],f.key||CUR)}/${d100(x.m,f.key||CUR)}`).join(' · ')}
 let QUESTIONS = [], CUR = null, MODE = 'full', WHO = {name:'',cls:''}, T0 = 0, FKEY = '';
 const $=s=>document.querySelector(s);
 const main=$('#main');
@@ -395,7 +398,7 @@ function ou(s){return esc(s).replace(/\[(.+?)\]|(?<!_)__([^_\s](?:[^_]*[^_\s])?)
 function plain(s){return String(s).replace(/[\[\]]/g,'').replace(/(?<!_)__([^_\s](?:[^_]*[^_\s])?)__(?!_)/g,'$1')}
 function norm(s){return String(s).toLowerCase().replace(/[’‘`´]/g,"'").replace(/\bcan't\b/g,'can not').replace(/\bcannot\b/g,'can not').replace(/\bwon't\b/g,'will not').replace(/\bshan't\b/g,'shall not').replace(/n't\b/g,' not').replace(/\bi'm\b/g,'i am').replace(/\b(you|we|they)'re\b/g,'$1 are').replace(/\b(he|she|it|that|there|what|where|who|here)'s\b/g,'$1 is').replace(/\b(i|you|we|they|he|she|it)'ll\b/g,'$1 will').replace(/\b(i|you|we|they)'ve\b/g,'$1 have').replace(/\blet's\b/g,'let us').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim()}
 function maxPts(q){return ptsOf(q)}
-function stats(){$('#score').textContent=score;$('#streak').textContent=streak}
+function stats(){$('#score').textContent=dq(score);$('#streak').textContent=streak}
 
 /* ---------- lưu trữ (try/catch) ---------- */
 let MEM={best:{},first:{},who:{}};
@@ -476,7 +479,7 @@ function hubOrder(keys,open){
   const hid=keys.filter(k=>!op.includes(k));
   return [...rec.slice(0,2),...hid.slice(0,2),...hid.slice(2),...rec.slice(2)];
 }
-function mrow(k,noK){const s=SETS[k];const f=MEM.who.name?firstOf(k,MEM.who):null;const sv=MEM.who.name?SAVEMAP[fkey(k,WHO)]:null;const sub=sv?`⏸ Đang làm dở: ${(sv.res||[]).filter(x=>x!=null).length} / ${s.q.length} câu${sv.min>0?' · còn '+fmtT(sv.left||0):''}`:f?`Lần 1: ${f.tot} / ${maxOf(k)}${f.s2?' · Lần 2: '+f.s2.tot+' / '+maxOf(k):''}`:(MEM.best[k]!=null?'Điểm cao nhất: '+MEM.best[k]+' / '+maxOf(k):'Chưa làm bài này');const mb=`<button class="mbtn${isOpen(k)?'':' closed'}" data-k="${k}"><span class="mt">${s.title}</span><span class="ms">${s.sub} · ${s.q.length} câu${HUBGROUPS?'':' · '+maxOf(k)+' điểm'} · ${s.min||40} phút</span><span class="mb">${isOpen(k)||f?sub:'&nbsp;'}</span></button>`;
+function mrow(k,noK){const s=SETS[k];const f=MEM.who.name?firstOf(k,MEM.who):null;const sv=MEM.who.name?SAVEMAP[fkey(k,WHO)]:null;const sub=sv?`⏸ Đang làm dở: ${(sv.res||[]).filter(x=>x!=null).length} / ${s.q.length} câu${sv.min>0?' · còn '+fmtT(sv.left||0):''}`:f?`Lần 1: ${d100(f.tot,k)} / 100${f.s2?' · Lần 2: '+d100(f.s2.tot,k)+' / 100':''}`:(MEM.best[k]!=null?'Điểm cao nhất: '+d100(MEM.best[k],k)+' / 100':'Chưa làm bài này');const mb=`<button class="mbtn${isOpen(k)?'':' closed'}" data-k="${k}"><span class="mt">${s.title}</span><span class="ms">${s.sub} · ${s.q.length} câu${HUBGROUPS?'':' · 100 điểm'} · ${s.min||40} phút</span><span class="mb">${isOpen(k)||f?sub:'&nbsp;'}</span></button>`;
   const sd=`<div class="side">${(noK||bookOwner(k)!==k&&!HUBGROUPS)?'':`<button class="kbtn" data-k="${k}">📕 Kiến thức<br>cần nắm</button>`}${f?`<button class="rvbtn" data-k="${k}">📊 Xem lại<br>kết quả</button>`:''}</div>`;
   /* link chia nhóm cột: nút Kiến thức cần nắm (và Xem lại kết quả khi đã làm) cạnh nhau, đứng TRƯỚC và cùng dòng với tên bài; không ghi điểm tối đa */
   return HUBGROUPS?`<div class="mrow g2">${sd}${mb}</div>`:`<div class="mrow">${mb}${sd}</div>`}
@@ -542,7 +545,7 @@ function intro(){
     <div id="resbox"></div>
     <div class="row"><button class="btn" id="go">Bắt đầu / Start ▶</button></div>${ONLY?'':'<div class="backrow"><button class="btn alt backbtn" id="gohome">◀ Quay lại</button></div>'}</div>`;
   const upd=()=>{const w={name:$('#nm').value.trim(),cls:MEM.who.cls||DEFCLS};const f=w.name?firstOf(CUR,w):null;
-    $('#whonote').innerHTML=f?`Em đã làm lần 1: <b>${f.tot} / ${maxOf(CUR)}</b>${f.s2?` và lần 2: <b>${f.s2.tot} / ${maxOf(CUR)}</b>`:''}`:'';
+    $('#whonote').innerHTML=f?`Em đã làm lần 1: <b>${dq(f.tot)} / 100</b>${f.s2?` và lần 2: <b>${dq(f.s2.tot)} / 100</b>`:''}`:'';
     $('#rvbox').innerHTML=(bookOwner(CUR)===CUR?'<button class="kbtn" id="kbtn">📕 Kiến thức cần nắm</button>':'')+(f?'<button class="rvbtn" id="rvbtn">📊 Xem lại kết quả</button>':'');
     if($('#kbtn'))$('#kbtn').onclick=()=>bookView(intro,CUR);
     if(f)$('#rvbtn').onclick=()=>{if(!setWho())return;resultView(CUR,intro)};
@@ -609,7 +612,7 @@ function show(){
   if(q.t==='self')return showSelf();
   if(res[i]!==undefined)return showReview();
   const redo=MODE==='redo';
-  let h=`<div class="qno"><span class="part ${redo?'redo':''}">${redo?'Làm lại câu sai':partLabel(q)}</span>${redo?`Câu ${q._n} (gốc) · ${i+1} / ${QUESTIONS.length}`:(QUESTIONS[i].tk?`Bài ${QUESTIONS[i].tn}${QUESTIONS[i].tm>1?` · câu ${QUESTIONS[i].ti} / ${QUESTIONS[i].tm}`:''}`:`Question ${i+1} / ${QUESTIONS.length}`)} · ${maxPts(q)} điểm</div>`;
+  let h=`<div class="qno"><span class="part ${redo?'redo':''}">${redo?'Làm lại câu sai':partLabel(q)}</span>${redo?`Câu ${q._n} (gốc) · ${i+1} / ${QUESTIONS.length}`:(QUESTIONS[i].tk?`Bài ${QUESTIONS[i].tn}${QUESTIONS[i].tm>1?` · câu ${QUESTIONS[i].ti} / ${QUESTIONS[i].tm}`:''}`:`Question ${i+1} / ${QUESTIONS.length}`)} · ${dq(maxPts(q))} điểm</div>`;
   const RD=isRD(q);
   h+=picHTML(q)+(RD?`<div class="rd2"><div class="rdl" style="--rf:${rdSize(q)}px">${ctxHTML(q)}</div><div class="rdr">`:ctxHTML(q));
   const pr=esc(q.p).replace(/_{4,}/,'<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>');
@@ -829,10 +832,10 @@ function showReview(){
   const q=QUESTIONS[i],pp=pts[i]||0,mx=maxPts(q),redo=MODE==='redo';
   const kind=pp>=mx?'ok':pp>0?'half':'no';
   const verb=(q.t==='write'||q.t==='order'||q.t==='para'||q.t==='cloze')?'viết':(q.t==='fix'||q.t==='assign')?'':'chọn';
-  let h=`<div class="qno"><span class="part ${redo?'redo':''}">${redo?'Làm lại câu sai':partLabel(q)}</span>${redo?`Câu ${q._n} (gốc) · ${i+1} / ${QUESTIONS.length}`:(QUESTIONS[i].tk?`Bài ${QUESTIONS[i].tn}${QUESTIONS[i].tm>1?` · câu ${QUESTIONS[i].ti} / ${QUESTIONS[i].tm}`:''}`:`Question ${i+1} / ${QUESTIONS.length}`)} · ${mx} điểm · <b>đã làm</b></div>`;
+  let h=`<div class="qno"><span class="part ${redo?'redo':''}">${redo?'Làm lại câu sai':partLabel(q)}</span>${redo?`Câu ${q._n} (gốc) · ${i+1} / ${QUESTIONS.length}`:(QUESTIONS[i].tk?`Bài ${QUESTIONS[i].tn}${QUESTIONS[i].tm>1?` · câu ${QUESTIONS[i].ti} / ${QUESTIONS[i].tm}`:''}`:`Question ${i+1} / ${QUESTIONS.length}`)} · ${dq(mx)} điểm · <b>đã làm</b></div>`;
   if(isRD(q))h+=`<div class="rd2"><div class="rdl" style="--rf:${rdSize(q)}px">${ctxHTML(q)}</div><div class="rdr">`;
   h+=`<div class="eq" style="margin:12px 0">${questionHTML(q)}</div>
-    <div class="fb show ${kind}">${pp>=mx?'Em đã làm đúng câu này ✔':'Em đã làm câu này'} (${pp} / ${mx} điểm)
+    <div class="fb show ${kind}">${pp>=mx?'Em đã làm đúng câu này ✔':'Em đã làm câu này'} (${dq(pp)} / ${dq(mx)} điểm)
       <small>Em ${verb?verb+': ':''}${esc(ans[i]||'(bỏ trống)')}</small>${q.t==='para'?'':`<small>Đáp án: ${esc(rightText(q))}</small>`}<small>💡 ${esc(q.e)}</small>${scriptLine(q)}</div>
     <div class="row"><button class="btn" id="next"></button></div>`;
   if(isRD(q))h+='</div></div>';
@@ -851,8 +854,8 @@ function finish(p,detail,note){
   if(p>=mx){streak++;best=Math.max(best,streak);sOK();confetti(streak>2?40:20)}
   else if(p>0){sOK()} else {streak=0;sNO()}
   const ok=['Great job! 🎉','Excellent! ⭐','Well done! 👏','Super! 🌟'][i%4];
-  if(p>=mx)feedback('ok',`${ok} +${p} điểm`,note||'');
-  else if(p>0)feedback('half',`Được ${p*2===mx?'một nửa':'một phần'} điểm: +${p} / ${mx}.`,detail);
+  if(p>=mx)feedback('ok',`${ok} +${dq(p)} điểm`,note||'');
+  else if(p>0)feedback('half',`Được ${p*2===mx?'một nửa':'một phần'} điểm: +${dq(p)} / ${dq(mx)}.`,detail);
   else feedback('no','Not quite… 0 điểm.',detail);
   showNext();
 }
@@ -873,7 +876,7 @@ function answerFix(k){
   if(!ok){finish(0,`Chỗ sai là <u>${q.a}</u> → <u>${esc(q.fix[0])}</u>. Câu đúng: ${esc(q.full)}`);return}
   const H=ptsOf(q)/2;award(H);sOK();
   const seg=q._labs.find(s=>s[0]===q.a);
-  $('#step2').innerHTML=`<div class="step2"><div class="lbl">✔ Đúng rồi, +${ptsOf(q)/2} điểm! Bây giờ sửa lại phần gạch chân <b>${q.a}</b> (“${esc(seg[1])}”) thành:</div>
+  $('#step2').innerHTML=`<div class="step2"><div class="lbl">✔ Đúng rồi, +${dq(ptsOf(q)/2)} điểm! Bây giờ sửa lại phần gạch chân <b>${q.a}</b> (“${esc(seg[1])}”) thành:</div>
     <div class="typebox"><textarea id="ans" rows="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Corrected form"></textarea><button class="btn" id="chk">Check ✔</button></div></div>`;
   const inp=$('#ans');inp.focus();$('#chk').onclick=checkFix;
   locked=true;q._wait=true;
@@ -885,8 +888,8 @@ function checkFix(){
   q._wait=false;$('#step2').innerHTML='';
   ans[i]+=raw?`; sửa thành “${raw}”`:'; chưa sửa';
   const fbk=['Great job! 🎉','Excellent! ⭐','Well done! 👏','Super! 🌟'][i%4];
-  if(ok){award(ptsOf(q));res[i]='y';streak++;best=Math.max(best,streak);sOK();confetti(streak>2?40:20);feedback('ok',`${fbk} +${ptsOf(q)} điểm`,'')}
-  else{res[i]='h';streak=0;sNO();feedback('half',`Được một nửa điểm: +${ptsOf(q)/2} / ${ptsOf(q)}.`,`Sửa đúng: <u>${esc(q.fix[0])}</u>. Câu đúng: ${esc(q.full)}`)}
+  if(ok){award(ptsOf(q));res[i]='y';streak++;best=Math.max(best,streak);sOK();confetti(streak>2?40:20);feedback('ok',`${fbk} +${dq(ptsOf(q))} điểm`,'')}
+  else{res[i]='h';streak=0;sNO();feedback('half',`Được một nửa điểm: +${dq(ptsOf(q)/2)} / ${dq(ptsOf(q))}.`,`Sửa đúng: <u>${esc(q.fix[0])}</u>. Câu đúng: ${esc(q.full)}`)}
   stats();showNext();
 }
 function checkWrite(){
@@ -1041,8 +1044,8 @@ function resultView(k,back){
     <h1>📊 Kết quả của em</h1>
     <p style="color:var(--ink);font-size:21px"><b>${esc(SETS[k].title)}</b> (${esc(SETS[k].sub)}) · ${esc(WHO.name)}</p>
     <div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
-    <div class="big">${cur.tot} / ${maxOf(k)}</div>
-    <div class="parts">${secsOf(k).map((x,j)=>`<div>${esc(x.n)}: <b>${(cur.sc||[cur.p1,cur.p2])[j]||0} / ${x.m}</b></div>`).join('')}</div>
+    <div class="big">${d100(cur.tot,k)} / 100</div>
+    <div class="parts">${secsOf(k).map((x,j)=>`<div>${esc(x.n)}: <b>${d100((cur.sc||[cur.p1,cur.p2])[j],k)} / ${d100(x.m,k)}</b></div>`).join('')}</div>
     ${grid}
     ${speakHTML(k)}
     ${actsHTML(left.map(q=>({q,st:b[k+'|'+q._n].st,mine:b[k+'|'+q._n].mine})),true)}
@@ -1366,10 +1369,10 @@ function buildMsg(f){
   const L=[],p=prog(f);
   L.push('KẾT QUẢ BÀI: '+String(f.title).replace(/\s*\([^)]*\)/g,'').trim().toUpperCase());
   L.push(`Họ tên: ${f.name}`);
-  L.push(`Làm lần 1: ${f.tot}/${maxOf(f.key||CUR)} điểm – ${f.min} phút${f.tu?' (hết giờ – bài tự động nộp)':''}`);
+  L.push(`Làm lần 1: ${d100(f.tot,f.key||CUR)}/100 điểm – ${f.min} phút${f.tu?' (hết giờ – bài tự động nộp)':''}`);
   L.push(`Sai câu: ${p.x?f.wn.slice().sort((a,b)=>a-b).map(n=>dn(n,f.key)).join(', '):'không có câu sai'}`);
   const t=f.s2;
-  if(t)L.push(`Làm lần 2: ${t.tot}/${maxOf(f.key||CUR)} điểm – ${t.min} phút${t.tu?' (hết giờ – bài tự động nộp)':''}`);
+  if(t)L.push(`Làm lần 2: ${d100(t.tot,f.key||CUR)}/100 điểm – ${t.min} phút${t.tu?' (hết giờ – bài tự động nộp)':''}`);
   L.push(`Làm lại câu sai: ${p.x===0?'không có câu sai':p.tried>0?'Đã làm':'Chưa làm'}`);
   L.push(`Số câu sai còn lại trong Sổ lỗi: ${p.left.length}${p.left.length?' (câu '+p.left.map(n=>dn(n,f.key)).join(', ')+')':''}`);
   return L.join('\n');
@@ -1384,7 +1387,7 @@ function snapshot(){
 function sendPanel(){
   const f=MEM.first[FKEY];if(!f)return '';
   return `<div class="send"><div class="sh">📤 Gửi kết quả cho giáo viên</div>
-    <div class="sn">Kết quả gửi gồm <b>lần làm 1: ${f.tot} / ${maxOf(CUR)}</b>${f.s2?` và <b>lần làm 2: ${f.s2.tot} / ${maxOf(CUR)}</b>`:''}.</div>
+    <div class="sn">Kết quả gửi gồm <b>lần làm 1: ${dq(f.tot)} / 100</b>${f.s2?` và <b>lần làm 2: ${dq(f.s2.tot)} / 100</b>`:''}.</div>
     <div class="row" style="margin-top:8px"><button class="btn" id="sendbtn">Sao chép kết quả gửi cho GV 📋</button></div>
     <div id="sendbox"></div></div>`;
 }
@@ -1455,12 +1458,12 @@ function end(){
     const ok=res.filter(r=>r==='y').length;
     top=`<div class="stars">${ok===dn.length&&dn.length?'🌟🌟🌟':'📘'}</div>
       <div class="big">${ok} / ${dn.length} câu</div>
-      <p style="color:var(--ink);font-size:21px">Vừa làm lại <b>${dn.length}</b> câu sai: đúng hoàn toàn <b>${ok}</b> câu (${pts.reduce((a,b)=>a+(b||0),0)} / ${mx} điểm).</p>`;
+      <p style="color:var(--ink);font-size:21px">Vừa làm lại <b>${dn.length}</b> câu sai: đúng hoàn toàn <b>${ok}</b> câu (${dq(pts.reduce((a,b)=>a+(b||0),0))} / ${dq(mx)} điểm).</p>`;
   } else {
     const stars=starsOf(tot,CUR);
     top=`<div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
-    <div class="big">${tot} / ${maxOf(CUR)}</div>
-    <div class="parts">${secsOf(CUR).map((x,j)=>`<div>${esc(x.n)}: <b>${sc[j]||0} / ${x.m}</b></div>`).join('')}</div>
+    <div class="big">${dq(tot)} / 100</div>
+    <div class="parts">${secsOf(CUR).map((x,j)=>`<div>${esc(x.n)}: <b>${dq(sc[j])} / ${dq(x.m)}</b></div>`).join('')}</div>
     <p style="color:var(--ink);font-size:22px">Chuỗi đúng dài nhất: <b>${best}</b> 🔥</p>
     <p style="color:var(--ink)">${stars===3?'Amazing! Em giỏi quá! 🏆':stars===2?'Very good! Cố lên thêm chút nữa nhé! 💪':stars===1?'Good try! Ôn lại bài rồi chơi lại nhé! 📘':'Keep practising! Em sẽ làm tốt hơn lần sau! 🌱'}</p>`;
   }
