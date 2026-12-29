@@ -336,7 +336,10 @@ const SETS = {"q1": {"title": "Quiz Unit 1", "sub": "Local Community", "badge": 
 const ONLY = null;
 const OPEN = ["q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9", "q10", "q11", "q12", "t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11", "t12"];
 const HUBGROUPS = [["Unit Quiz", ["q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9", "q10", "q11", "q12"]], ["Full-test", ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11", "t12"]]];
-const isOpen=k=>!OPEN||OPEN.includes(k);
+/* Chỉ mở đến Unit đã dạy; Unit mới nhất ở trên */
+const MODEN=10;
+const uOf=k=>{const m=/^[qt](\d+)$/.exec(k);return m?+m[1]:0};
+const isOpen=k=>(!OPEN||OPEN.includes(k))&&uOf(k)<=MODEN;
 const HUBBADGE = 'G9 · Tiếng Anh 9';
 const THEORY = {};
 const TENSES = {"tenses":[],"contrast":[]};
@@ -475,7 +478,7 @@ function mrow(k,noK){const s=SETS[k];const f=MEM.who.name?firstOf(k,MEM.who):nul
   return HUBGROUPS?`<div class="mrow g2">${sd}${mb}</div>`:`<div class="mrow">${mb}${sd}</div>`}
 /* Trang tổng chia cột theo nhóm bài (HUBGROUPS = [[tên nhóm,[khóa bài…]],…]); điện thoại hẹp thì xếp dọc */
 function hubCols(){
-  const ord=hubOrder(Object.keys(SETS),OPEN);
+  const ord=hubOrder(Object.keys(SETS).filter(isOpen),OPEN);
   /* Kiến thức cần nắm: bài nào có kiến thức riêng thì nút đứng TRƯỚC và cùng hàng với tên bài; nhiều bài cùng nhóm dùng chung một kiến thức thì đặt một nút ở trên đầu, trước các bài đó */
   const col=g=>{const keys=ord.filter(k=>g[1].includes(k)),cnt={},done={};keys.forEach(k=>{const b=bookKeyOf(k);cnt[b]=(cnt[b]||0)+1});
     return keys.map(k=>{const b=bookKeyOf(k);let pre='';
