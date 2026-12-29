@@ -257,7 +257,7 @@ const $ = (s,r)=> (r||document).querySelector(s);
 function el(tag,cls,html){const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
 function shuffle(a){a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a;}
 const au=new Audio();
-function say(t){ au.onerror=()=>tts(t); au.src='audio/w_'+encodeURIComponent(t.toLowerCase())+'.mp3?v=66130644'; const p=au.play(); if(p)p.catch(()=>{}); }
+function say(t){ au.onerror=()=>tts(t); au.src='audio/w_'+encodeURIComponent(t.toLowerCase())+'.mp3?v=42d914aa'; const p=au.play(); if(p)p.catch(()=>{}); }
 function tts(t){ try{ if(!window.speechSynthesis) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang='en-GB'; u.rate=.8; speechSynthesis.speak(u);}catch(e){} }
 let cleanup=null, game='A1', setKey=null, tIdx=0;
 function onEnd(){ if(cleanup){cleanup(); cleanup=null;} }
