@@ -1019,7 +1019,7 @@ function checkWrite(){
   const ok=!!v&&q.al.some(a=>norm(a)===v);
   // viết câu từ gợi ý (complete sentence): sai nhỏ về mạo từ a/an/the (thiếu hoặc thừa) thì được một nửa điểm, không mất hết
   const noart=t=>norm(t).split(' ').filter(w=>w!=='the'&&w!=='a'&&w!=='an').join(' ');
-  const minor=!ok&&!!v&&(q.minor||/complete sentence/i.test(q.p||''))&&q.al.some(a=>noart(a)===noart(v));
+  const minor=!ok&&!!v&&(q.minor||/complete sentence|rewrite the sentence/i.test(q.p||''))&&q.al.some(a=>noart(a)===noart(v));
   // trả lời câu hỏi bài đọc: đúng thông tin nhưng chưa là câu đầy đủ (q.half) thì được một nửa điểm
   const part=!ok&&!!v&&((q.half||[]).some(a=>norm(a)===v)||qpartHalf(q,v));
   $('#ans').disabled=true;$('#chk').disabled=true;if(q._gap)$('#ans').classList.add(ok?'ok':'bad');
@@ -1777,7 +1777,7 @@ function reEval(q,mine){
     if(q.t==='write'||q.t==='order'){
       const v=norm(mine),al=(q.al||[q.a]);if(al.some(a=>norm(a)===v))return 1;
       const noart=t=>norm(t).split(' ').filter(w=>w!=='the'&&w!=='a'&&w!=='an').join(' ');
-      if(q.t==='write'&&(q.minor||/complete sentence/i.test(q.p||''))&&al.some(a=>noart(a)===noart(v)))return .5;
+      if(q.t==='write'&&(q.minor||/complete sentence|rewrite the sentence/i.test(q.p||''))&&al.some(a=>noart(a)===noart(v)))return .5;
       if((q.half||[]).some(a=>norm(a)===v)||qpartHalf(q,v,al))return .5;return 0}
   }catch(e){}
   return null;
