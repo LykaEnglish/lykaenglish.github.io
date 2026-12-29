@@ -312,6 +312,23 @@ u{text-decoration-skip-ink:none}
 .ctab .ccol{min-height:230px;padding-bottom:12px}.ctab .ccol .cw{display:inline-block;width:auto;max-width:calc(100% - 12px);margin:8px 0 0 6px;min-height:0;padding:7px 12px;border:2px solid var(--navy);border-radius:12px;color:var(--navy);background:#fff;font-size:19px}.ctab .ccol .cw.right{border-color:var(--green);color:#0b6b5f}.ctab .ccol .cw.wrong{border-color:var(--red)}@media(max-width:640px){.ctab .ccol{min-height:150px}}
 .elist>.tcard{min-width:0}table.ctab{display:table;overflow:visible}table.ctab td{min-width:170px}table.ctab .grow{gap:6px;margin:6px 0}table.ctab .grow .spk.gs{width:32px;height:32px;min-height:32px}
 @media(max-width:640px){.rd2{grid-template-columns:minmax(0,1fr)}.rd2 .rdl,.rd2 .rdr{min-width:0}.rd2 .rdr .opts{grid-template-columns:minmax(0,1fr)}}
+/*long-ans*/
+.typebox textarea,.vtype textarea{font:inherit;font-weight:700;border:3px solid var(--navy);border-radius:14px;resize:none;overflow:hidden;display:block;box-sizing:border-box;line-height:1.35;overflow-wrap:break-word;color:#000;background:#fff}
+.typebox textarea{font-size:26px;padding:10px 16px;width:min(620px,100%);text-align:center}
+.typebox textarea:disabled{color:#333;background:#f2f4f7;opacity:1}
+.typebox.leadbox textarea{flex:1 1 320px;min-width:200px;width:auto;text-align:left}
+.vtype textarea{font-size:28px;padding:10px 14px;width:min(320px,100%);text-align:center}
+.vtype textarea.okin{border-color:#2a9d8f;background:#e6f6f2}.vtype textarea.badin{border-color:var(--red);background:#fdecee}
+.ginp,.clz .ci{box-sizing:border-box}
+@media(max-width:640px){
+.typebox textarea{font-size:20px;padding:9px 12px;width:100%;text-align:left}
+.typebox.leadbox textarea{flex:1 1 100%;min-width:0}
+.typebox.leadbox .lead{font-size:20px}
+.src{font-size:20px;padding:10px 12px;line-height:1.45}
+.vtype textarea{font-size:24px;width:100%}
+.typebox .btn,.vtype .btn{font-size:20px;padding:10px 26px}
+body:has(#step2 .typebox) .opts{display:none}
+}
 </style>
 </head>
 <body>
@@ -648,8 +665,8 @@ function show(){
     else if(!q.ctxid&&!q.say&&!q.dict)h+=`<div class="src">${ou(q.src).replace(/_{4,}/,'<span class="blank">&nbsp;</span>')}</div>`;
     if(q.hint&&!q.lead)h+=`<div class="hint"><i>${esc(q.hint)}</i></div>`;
     if(q._gap)h+=`<div class="row"><button class="btn" id="chk">Check ✔</button></div>`;
-    else h+=q.lead?`<div class="typebox leadbox"><span class="lead">→ <b>${esc(q.lead)}</b></span><input id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer"><button class="btn" id="chk">Check ✔</button></div>`
-      :`<div class="typebox"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer"><button class="btn" id="chk">Check ✔</button></div>`;
+    else h+=q.lead?`<div class="typebox leadbox"><span class="lead">→ <b>${esc(q.lead)}</b></span><textarea id="ans" rows="1" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer"></textarea><button class="btn" id="chk">Check ✔</button></div>`
+      :`<div class="typebox"><textarea id="ans" rows="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer"></textarea><button class="btn" id="chk">Check ✔</button></div>`;
   } else if(q.t==='cloze'){
     h+=`<div class="ctx clz${q.plain?' plain':''}">`+esc(q.plain?q.items.map((_,k)=>'{'+(k+1)+'}').join('\n'):q.ctx).replace(/\{(\d+)\}/g,(m,n)=>`<span class="cb"><b>(${n})</b><input class="ci" data-k="${n-1}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Blank ${n}"></span>`)+`</div><div class="row"><button class="btn" id="chk">Check ✔</button></div>`;
   } else if(q.t==='assign'){
@@ -887,7 +904,7 @@ function answerFix(k){
   const H=ptsOf(q)/2;award(H);sOK();
   const seg=q._labs.find(s=>s[0]===q.a);
   $('#step2').innerHTML=`<div class="step2"><div class="lbl">✔ Đúng rồi, +${ptsOf(q)/2} điểm! Bây giờ sửa lại phần gạch chân <b>${q.a}</b> (“${esc(seg[1])}”) thành:</div>
-    <div class="typebox"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Corrected form"><button class="btn" id="chk">Check ✔</button></div></div>`;
+    <div class="typebox"><textarea id="ans" rows="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Corrected form"></textarea><button class="btn" id="chk">Check ✔</button></div></div>`;
   const inp=$('#ans');inp.focus();$('#chk').onclick=checkFix;
   locked=true;q._wait=true;
 }
@@ -1367,7 +1384,7 @@ function vtView(k,back,sc){
       const w=speakWord(c.en);
       const shape=w.split(' ').map(p=>`<span class="sw">${p.replace(/./g,'_ ').trim()}</span>`).join(' ');
       h+=`<div class="vq">${tpic(c)?picBig(c.pic):''}${tpic(c)?'':`<div class="vqvi">${esc(c.vi)}</div>`}<button class="spk big" id="vsp" aria-label="Nghe">${SPK_SVG}</button></div><div class="vshape">${shape}</div>
-        <div class="vtype"><input id="vin" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Viết từ tiếng Anh"><button class="btn" id="vck">Check ✔</button></div>`;
+        <div class="vtype"><textarea id="vin" rows="1" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Viết từ tiếng Anh"></textarea><button class="btn" id="vck">Check ✔</button></div>`;
     }
     h+=`<div class="vfb" id="vfb"></div><div class="vnext"><button class="btn" id="vnx" style="display:none">Câu tiếp theo ▶</button></div>`;
     box.innerHTML=h;
@@ -1625,6 +1642,45 @@ document.addEventListener('keydown',e=>{
   stop();_enterAt=Date.now();c.click();
 },true);
 document.addEventListener('focusin',e=>{const t=e.target;if(t.id==='ans'||t.id==='vin'||(t.classList&&t.classList.contains('ci')))t.enterKeyHint='go'});
+/*long-ans*/
+/* Ô tự luận: chữ dài tự xuống dòng, ô tự cao lên; Enter vẫn là nút Check, không chèn dòng mới. */
+function growAns(t){
+  if(!t||!t.isConnected)return;
+  if(t.tagName==='TEXTAREA'){
+    if(/[\r\n]/.test(t.value)){const p=t.selectionStart;t.value=t.value.replace(/[\r\n]+/g,' ');t.setSelectionRange(p,p)}
+    t.style.height='auto';t.style.height=(t.scrollHeight+t.offsetHeight-t.clientHeight)+'px';
+  } else if(t.classList.contains('ginp')||t.classList.contains('ci')){
+    t.style.width='';t.style.maxWidth='';t.style.fontSize='';
+    if(t.scrollWidth>t.clientWidth+1){
+      t.style.maxWidth='100%';t.style.width=(t.scrollWidth+14)+'px';
+      let z=parseFloat(getComputedStyle(t).fontSize);
+      while(t.scrollWidth>t.clientWidth+1&&z>16){z--;t.style.fontSize=z+'px'}
+    }
+  }
+}
+const isAnsBox=t=>t&&t.id&&(t.id==='ans'||t.id==='vin')||t&&t.classList&&t.classList.contains('ci');
+document.addEventListener('input',e=>{if(isAnsBox(e.target))growAns(e.target)});
+/* một số bàn phím điện thoại không gửi phím Enter mà chèn thẳng dòng mới */
+document.addEventListener('beforeinput',e=>{
+  const t=e.target;if(!isAnsBox(t)||t.tagName!=='TEXTAREA')return;
+  if(e.inputType!=='insertLineBreak'&&e.inputType!=='insertParagraph')return;
+  e.preventDefault();if(Date.now()-_enterAt<350)return;
+  _enterAt=Date.now();const c=t.id==='vin'?$('#vck'):$('#chk');if(c&&!c.disabled)c.click();
+});
+/* bàn phím điện thoại mở: đưa đề bài và ô trả lời vào cùng màn hình */
+function fitAns(){
+  const t=document.activeElement;if(innerWidth>640||!t||t.id!=='ans'||t.disabled)return;
+  const vv=window.visualViewport,vh=vv?vv.height:innerHeight,off=vv?vv.offsetTop:0;
+  if(vh>520)return;
+  const c=$('#chk'),s=main.querySelector('.sent')||main.querySelector('.src')||main.querySelector('.prompt');if(!c||!s)return;
+  const top=s.getBoundingClientRect().top-off,bot=c.getBoundingClientRect().bottom-off;
+  const d=bot-top<=vh-16?top-8:Math.min(bot-vh+10,t.getBoundingClientRect().top-off-8);
+  if(top<0||bot>vh)window.scrollBy(0,d);
+}
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(fitAns,60));
+document.addEventListener('input',e=>{if(e.target.id==='ans')fitAns()});
+document.addEventListener('focusin',e=>{if(isAnsBox(e.target)){growAns(e.target);setTimeout(fitAns,350)}});
+window.addEventListener('resize',()=>document.querySelectorAll('#ans,#vin,.ci').forEach(growAns));
 document.addEventListener('keydown',e=>{
   const q=QUESTIONS[i];if(!q||!ACTIVE)return;
   if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
