@@ -666,7 +666,7 @@ function show(){
   let h=`<div class="qno"><span class="part ${redo?'redo':''}">${redo?'Làm lại câu sai':partLabel(q)}</span>${redo?`Câu ${q._n} (gốc) · ${i+1} / ${QUESTIONS.length}`:(QUESTIONS[i].tk?`Bài ${QUESTIONS[i].tn}${QUESTIONS[i].tm>1?` · câu ${QUESTIONS[i].ti} / ${QUESTIONS[i].tm}`:''}`:`Question ${i+1} / ${QUESTIONS.length}`)} · ${dq(maxPts(q))} điểm</div>`;
   const RD=isRD(q);
   h+=pgBar()+picHTML(q)+(RD?`<div class="rd2"><div class="rdl" style="--rf:${rdSize(q)}px">${ctxHTML(q)}</div><div class="rdr">`:ctxHTML(q));
-  const pr=esc(q.p).replace(/_{4,}/,'<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>');
+  const pr=esc(q.p).replace(/_{4,}([.,?!”]*)/,'<span style="white-space:nowrap"><span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>$1</span>');
   h+=`<div class="prompt">${pr}</div>`+listenHTML(q);
   if(q.t==='mc'){
     q._o=q.fixed?q.o.slice():shuffle(q.o);
